@@ -6,6 +6,7 @@ TagManager:
   tags:
   - Item
   - Rigidbody
+  - Ground
   layers:
   - Default
   - TransparentFX
