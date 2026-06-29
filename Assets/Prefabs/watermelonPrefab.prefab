@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5549853223469306129}
   - component: {fileID: 7906819637107187995}
   - component: {fileID: 7264789570733809976}
+  - component: {fileID: 2534402568790797875}
   m_Layer: 0
   m_Name: watermelonPrefab
   m_TagString: Item
@@ -140,3 +141,17 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &2534402568790797875
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8607908160966034961}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6fcbc76378f69394d99e61e1e2dfe752, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ItemController
+  isThrown: 0
+  throwerId: 0

@@ -47,7 +47,7 @@ GameObject:
   - component: {fileID: 2992950985832014778}
   m_Layer: 0
   m_Name: player_1
-  m_TagString: Rigidbody
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

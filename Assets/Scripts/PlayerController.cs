@@ -115,12 +115,12 @@ public class PlayerController : MonoBehaviour
                 Rigidbody itemRb = carriedItem.GetComponent<Rigidbody>();
                 if (itemRb != null) itemRb.isKinematic = true;
 
-                // 【修正】アイテムを持った瞬間、当たり判定を消して「ぶっ飛びバグ」を防ぐ
                 Collider itemCol = carriedItem.GetComponent<Collider>();
                 if (itemCol != null) itemCol.enabled = false;
 
-                // 【修正】SetParentを削除し、スケールがおかしくなるバグを防ぐ
-                // Updateで位置を同期させているため、これで問題なく追従します
+                // 【追加】拾った瞬間に投げられ状態をリセットする
+                ItemController itemCtrl = carriedItem.GetComponent<ItemController>();
+                if (itemCtrl != null) itemCtrl.isThrown = false;
 
                 break;
             }
@@ -139,9 +139,16 @@ public class PlayerController : MonoBehaviour
             itemRb.AddForce(transform.forward * throwForce, ForceMode.Impulse);
         }
 
-        // 【修正】投げたので、アイテムの当たり判定を元に戻す
         Collider itemCol = carriedItem.GetComponent<Collider>();
         if (itemCol != null) itemCol.enabled = true;
+
+        // 【追加】投げた状態にする（自分を投げた人として登録）
+        ItemController itemCtrl = carriedItem.GetComponent<ItemController>();
+        if (itemCtrl != null)
+        {
+            itemCtrl.isThrown = true;
+            itemCtrl.throwerId = this.playerId;
+        }
 
         carriedItem = null;
     }
@@ -156,16 +163,13 @@ public class PlayerController : MonoBehaviour
             itemRb.isKinematic = false;
         }
 
-        // 【修正】手放したので、アイテムの当たり判定を元に戻す
         Collider itemCol = carriedItem.GetComponent<Collider>();
         if (itemCol != null) itemCol.enabled = true;
 
-        carriedItem = null;
-    }
+        // 【追加】置いた場合は投げられ状態をリセットする
+        ItemController itemCtrl = carriedItem.GetComponent<ItemController>();
+        if (itemCtrl != null) itemCtrl.isThrown = false;
 
-    void OnDrawGizmosSelected()
-    {
-        Gizmos.color = Color.yellow;
-        Gizmos.DrawWireSphere(transform.position, grabRange);
+        carriedItem = null;
     }
 }
