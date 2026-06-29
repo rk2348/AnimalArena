@@ -3,6 +3,10 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class PlayerController : MonoBehaviour
 {
+    [Header("プレイヤー設定")]
+    [Tooltip("1ならWASD操作、2なら矢印キー操作")]
+    public int playerId = 1;
+
     [Header("速さ設定")]
     public float moveSpeed = 5f;
     public float rotateSpeed = 10f;
@@ -10,7 +14,7 @@ public class PlayerController : MonoBehaviour
     [Header("その他の処理")]
     public float grabRange = 2f;
     public Transform holdPosition;
-    public float throwForce = 10f;
+    public float throwForce = 15f; //アイテムを投げる力
 
     private Rigidbody rb;
     private Vector3 movement;
@@ -29,9 +33,32 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        // 1. キー入力の取得
-        float moveX = Input.GetAxisRaw("Horizontal");
-        float moveZ = Input.GetAxisRaw("Vertical");
+        float moveX = 0f;
+        float moveZ = 0f;
+
+        // --- プレイヤーごとの操作切り替え ---
+        if (playerId == 1)
+        {
+            // Player 1 (WASD)
+            if (Input.GetKey(KeyCode.D)) moveX += 1f;
+            if (Input.GetKey(KeyCode.A)) moveX -= 1f;
+            if (Input.GetKey(KeyCode.W)) moveZ += 1f;
+            if (Input.GetKey(KeyCode.S)) moveZ -= 1f;
+
+            if (Input.GetKeyDown(KeyCode.Space)) HandleAction();
+            if (Input.GetKeyDown(KeyCode.E)) DropItem();
+        }
+        else if (playerId == 2)
+        {
+            // Player 2 (矢印キー)
+            if (Input.GetKey(KeyCode.RightArrow)) moveX += 1f;
+            if (Input.GetKey(KeyCode.LeftArrow)) moveX -= 1f;
+            if (Input.GetKey(KeyCode.UpArrow)) moveZ += 1f;
+            if (Input.GetKey(KeyCode.DownArrow)) moveZ -= 1f;
+
+            if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) HandleAction();
+            if (Input.GetKeyDown(KeyCode.RightShift)) DropItem();
+        }
 
         // カメラ視点の移動計算
         if (Camera.main != null)
@@ -49,29 +76,7 @@ public class PlayerController : MonoBehaviour
             movement = new Vector3(moveX, 0f, moveZ).normalized;
         }
 
-        // スペースキー：掴む、または投げる
-        if (Input.GetKeyDown(KeyCode.Space))
-        {
-            if (carriedItem == null)
-            {
-                TryGrabItem();
-            }
-            else
-            {
-                ThrowItem();
-            }
-        }
-
-        // Eキー：置く
-        if (Input.GetKeyDown(KeyCode.E))
-        {
-            if (carriedItem != null)
-            {
-                DropItem();
-            }
-        }
-
-        // アイテム位置同期
+        // アイテム位置同期 (親子関係がなくてもここで常に追従します)
         if (carriedItem != null)
         {
             carriedItem.transform.position = holdPosition.position;
@@ -93,6 +98,12 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    void HandleAction()
+    {
+        if (carriedItem == null) TryGrabItem();
+        else ThrowItem();
+    }
+
     void TryGrabItem()
     {
         Collider[] hitColliders = Physics.OverlapSphere(transform.position, grabRange);
@@ -104,9 +115,13 @@ public class PlayerController : MonoBehaviour
                 Rigidbody itemRb = carriedItem.GetComponent<Rigidbody>();
                 if (itemRb != null) itemRb.isKinematic = true;
 
-                carriedItem.transform.SetParent(holdPosition);
-                carriedItem.transform.localPosition = Vector3.zero;
-                carriedItem.transform.localRotation = Quaternion.identity;
+                // 【修正】アイテムを持った瞬間、当たり判定を消して「ぶっ飛びバグ」を防ぐ
+                Collider itemCol = carriedItem.GetComponent<Collider>();
+                if (itemCol != null) itemCol.enabled = false;
+
+                // 【修正】SetParentを削除し、スケールがおかしくなるバグを防ぐ
+                // Updateで位置を同期させているため、これで問題なく追従します
+
                 break;
             }
         }
@@ -116,7 +131,6 @@ public class PlayerController : MonoBehaviour
     {
         if (carriedItem == null) return;
 
-        carriedItem.transform.SetParent(null);
         Rigidbody itemRb = carriedItem.GetComponent<Rigidbody>();
         if (itemRb != null)
         {
@@ -124,6 +138,11 @@ public class PlayerController : MonoBehaviour
             itemRb.linearVelocity = Vector3.zero;
             itemRb.AddForce(transform.forward * throwForce, ForceMode.Impulse);
         }
+
+        // 【修正】投げたので、アイテムの当たり判定を元に戻す
+        Collider itemCol = carriedItem.GetComponent<Collider>();
+        if (itemCol != null) itemCol.enabled = true;
+
         carriedItem = null;
     }
 
@@ -131,12 +150,16 @@ public class PlayerController : MonoBehaviour
     {
         if (carriedItem == null) return;
 
-        carriedItem.transform.SetParent(null);
         Rigidbody itemRb = carriedItem.GetComponent<Rigidbody>();
         if (itemRb != null)
         {
             itemRb.isKinematic = false;
         }
+
+        // 【修正】手放したので、アイテムの当たり判定を元に戻す
+        Collider itemCol = carriedItem.GetComponent<Collider>();
+        if (itemCol != null) itemCol.enabled = true;
+
         carriedItem = null;
     }
 
