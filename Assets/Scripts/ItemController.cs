@@ -1,9 +1,13 @@
 using UnityEngine;
+using UnityEngine.Pool;
 
 public class ItemController : MonoBehaviour
 {
     [HideInInspector] public bool isThrown = false;
     [HideInInspector] public int throwerId = 0;
+    public Generator generator;
+    float delete = 15.0f;
+    float delta = 0;
 
     void OnCollisionEnter(Collision collision)
     {
@@ -30,6 +34,16 @@ public class ItemController : MonoBehaviour
         {
             // 地面や壁に当たったら、ただのアイテムに戻る
             isThrown = false;
+        }
+    }
+
+    void Update()
+    {
+        this.delta += Time.deltaTime;
+        if (this.delta > this.delete)
+        {
+            this.delta = 0;
+            generator.ReleaseObject(gameObject);
         }
     }
 }
