@@ -1,5 +1,5 @@
 using UnityEngine;
-using UnityEngine.UI; // UIを操作するために必要
+using UnityEngine.UI;
 
 public class GameManager : MonoBehaviour
 {
@@ -10,8 +10,8 @@ public class GameManager : MonoBehaviour
     public int p2Score = 0;
 
     [Header("UI設定")]
-    public Text p1ScoreText; // Player1のスコアを表示するText
-    public Text p2ScoreText; // Player2のスコアを表示するText
+    public Text p1ScoreText; // Player1のスコア表示Text
+    public Text p2ScoreText; // Player2のスコア表示Text
 
     void Awake()
     {

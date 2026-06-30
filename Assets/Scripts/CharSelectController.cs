@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI; // 画像の色を変えるために必要
-using System.Collections; // コルーチン(待機処理)に必要
+using UnityEngine.UI;
+using System.Collections;
 
 public class CharSelectController : MonoBehaviour
 {
@@ -49,7 +49,7 @@ public class CharSelectController : MonoBehaviour
 
     void Update()
     {
-        // --- Player 1 の操作 (まだ決定していない場合のみ) ---
+        // Player1の操作
         if (!p1Ready)
         {
             // A/Dキーで移動
@@ -65,7 +65,7 @@ public class CharSelectController : MonoBehaviour
             }
         }
 
-        // --- Player 2 の操作 (まだ決定していない場合のみ) ---
+        // Player2の操作
         if (!p2Ready)
         {
             // 左右矢印キーで移動
@@ -81,7 +81,7 @@ public class CharSelectController : MonoBehaviour
             }
         }
 
-        // カーソル位置の更新 (決定後は動かさない)
+        // カーソル位置の更新
         if (!p1Ready) UpdateCursorPosition(p1Cursor, p1Index, 50f);
         if (!p2Ready) UpdateCursorPosition(p2Cursor, p2Index, -50f);
     }
@@ -113,10 +113,10 @@ public class CharSelectController : MonoBehaviour
         }
     }
 
-    // シーン遷移のコルーチン（待機処理）
+    // シーン遷移の待機処理
     IEnumerator LoadGameSceneCoroutine()
     {
-        // 色が変わったのを確認できるように 0.5秒待つ
+        // 色が変わったのを確認できるように待つ
         yield return new WaitForSeconds(0.5f);
 
         // 選んだIDを静的クラスに保存

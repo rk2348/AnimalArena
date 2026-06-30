@@ -118,7 +118,7 @@ public class PlayerController : MonoBehaviour
                 Collider itemCol = carriedItem.GetComponent<Collider>();
                 if (itemCol != null) itemCol.enabled = false;
 
-                // 【追加】拾った瞬間に投げられ状態をリセットする
+                //拾った瞬間に投げられ状態をリセットする
                 ItemController itemCtrl = carriedItem.GetComponent<ItemController>();
                 if (itemCtrl != null) itemCtrl.isThrown = false;
 
@@ -142,7 +142,7 @@ public class PlayerController : MonoBehaviour
         Collider itemCol = carriedItem.GetComponent<Collider>();
         if (itemCol != null) itemCol.enabled = true;
 
-        // 【追加】投げた状態にする（自分を投げた人として登録）
+        // 投げた状態にする（自分を投げた人として登録）
         ItemController itemCtrl = carriedItem.GetComponent<ItemController>();
         if (itemCtrl != null)
         {

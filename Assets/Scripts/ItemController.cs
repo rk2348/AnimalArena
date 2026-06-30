@@ -22,13 +22,13 @@ public class ItemController : MonoBehaviour
                     GameManager.instance.AddScore(hitPlayer.playerId, 10);
                 }
 
-                // 【追加】当たった果物を画面から消す
+                //当たった果物を画面から消す
                 Destroy(gameObject);
             }
         }
         else if (collision.gameObject.CompareTag("Untagged") || collision.gameObject.CompareTag("Ground"))
         {
-            // 地面や壁に当たったら、ただの落ちているアイテムに戻る
+            // 地面や壁に当たったら、ただのアイテムに戻る
             isThrown = false;
         }
     }
