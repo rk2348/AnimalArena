@@ -1,18 +1,38 @@
 using UnityEngine;
-using UnityEngine.Pool;
 
 public class ItemController : MonoBehaviour
 {
     [HideInInspector] public bool isThrown = false;
     [HideInInspector] public int throwerId = 0;
+    [HideInInspector] public Vector3 initialPosition; // ï¿½Ç‰ï¿½: ï¿½{ï¿½ï¿½ï¿½Ì”zï¿½uï¿½êŠï¿½ï¿½ï¿½Lï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ïï¿½
+
     public Generator generator;
     float delete = 15.0f;
     float delta = 0;
 
-    /*private void Start()
+    Rigidbody rb; // ï¿½Ç‰ï¿½: ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Zï¿½bï¿½gï¿½p
+
+    void Awake()
     {
-        generator = GetComponent<Generator>();
-    }*/
+        // ï¿½Åï¿½ï¿½ï¿½Rigidbodyï¿½ï¿½ï¿½æ“¾ï¿½ï¿½ï¿½Ä‚ï¿½ï¿½ï¿½
+        rb = GetComponent<Rigidbody>();
+    }
+
+    // ï¿½Iï¿½uï¿½Wï¿½Fï¿½Nï¿½gï¿½ï¿½ï¿½Aï¿½Nï¿½eï¿½Bï¿½uï¿½É‚È‚ï¿½iï¿½vï¿½[ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½oï¿½ï¿½ï¿½ï¿½ï¿½jï¿½ï¿½ï¿½Ñ‚ÉŒÄ‚Î‚ï¿½ï¿½
+    void OnEnable()
+    {
+        // ï¿½eï¿½ï¿½ï¿½Ô‚ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+        isThrown = false;
+        throwerId = 0;
+        delta = 0f;
+
+        // ï¿½gï¿½ï¿½ï¿½ñ‚³‚ê‚½ï¿½Û‚ÉAï¿½Oï¿½ÌˆÚ“ï¿½ï¿½ï¿½ï¿½xï¿½ï¿½ï¿½]ï¿½Ì—Í‚ï¿½ï¿½[ï¿½ï¿½ï¿½Éƒï¿½ï¿½Zï¿½bï¿½gï¿½ï¿½ï¿½ï¿½
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+        }
+    }
 
     void OnCollisionEnter(Collision collision)
     {
@@ -22,24 +42,22 @@ public class ItemController : MonoBehaviour
         {
             PlayerController hitPlayer = collision.gameObject.GetComponent<PlayerController>();
 
-            // “Š‚°‚½–{lˆÈŠO‚É“–‚½‚Á‚½ê‡
+            // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½{ï¿½lï¿½ÈŠOï¿½É“ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ê‡
             if (hitPlayer != null && hitPlayer.playerId != throwerId)
             {
                 if (GameManager.instance != null)
                 {
-                    // “_”‚ğ‰ÁZ
+                    // ï¿½_ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Z
                     GameManager.instance.AddScore(hitPlayer.playerId, 10);
                 }
 
-                //“–‚½‚Á‚½‰Ê•¨‚ğ‰æ–Ê‚©‚çÁ‚·
-                isThrown = false;
-                delta = 0f;
+                // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê•ï¿½ï¿½ï¿½ï¿½ï¿½Ê‚ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä‘ï¿½ï¿½ï¿½ï¿½ÉŒï¿½ï¿½ÌˆÊ’uï¿½ÖÄ”zï¿½uï¿½ï¿½ï¿½ï¿½
                 generator.ReleaseObject(gameObject);
             }
         }
         else if (collision.gameObject.CompareTag("Untagged") || collision.gameObject.CompareTag("Ground"))
         {
-            // ’n–Ê‚â•Ç‚É“–‚½‚Á‚½‚çA‚½‚¾‚ÌƒAƒCƒeƒ€‚É–ß‚é
+            // ï¿½nï¿½Ê‚ï¿½Ç‚É“ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Aï¿½ï¿½ï¿½ï¿½ï¿½ÌƒAï¿½Cï¿½eï¿½ï¿½ï¿½É–ß‚ï¿½
             isThrown = false;
         }
     }
@@ -49,7 +67,12 @@ public class ItemController : MonoBehaviour
         this.delta += Time.deltaTime;
         if (this.delta > this.delete)
         {
-            this.delta = 0;
+            // 15ï¿½bï¿½oï¿½ß‚ï¿½ï¿½ï¿½ï¿½ï¿½vï¿½[ï¿½ï¿½ï¿½É•Ô‚ï¿½ï¿½Aï¿½ï¿½ï¿½ÌˆÊ’uï¿½ÉÄ”zï¿½uï¿½ï¿½ï¿½ï¿½
+            generator.ReleaseObject(gameObject);
+        }
+
+        if (transform.position.y < -10f)
+        {
             generator.ReleaseObject(gameObject);
         }
     }

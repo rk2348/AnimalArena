@@ -1,41 +1,54 @@
+using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Pool;
+using UnityEngine.UIElements;
 
 public class Generator : MonoBehaviour
 {
-    ObjectPool<GameObject> pool;
-    public GameObject[] obj;
+    // プレハブの種類ごとのプールを管理する配列
+    private ObjectPool<GameObject>[] pools;
 
-    // ※Updateでの定期生成は行わないため、spanとdeltaは削除しました
+    // 生成されたアイテムが「どのプール出身か」を記憶しておく辞書
+    private Dictionary<GameObject, ObjectPool<GameObject>> poolDictionary = new Dictionary<GameObject, ObjectPool<GameObject>>();
+
+    public GameObject[] obj;
 
     // 指定された12個の座標の配列
     private Vector3[] targetPositions = new Vector3[]
     {
-        new Vector3(5.3f, 0.6f, -9f),
-        new Vector3(5.3f, 0.6f, -6f),
-        new Vector3(5.3f, 0.6f, -3f),
-        new Vector3(5.3f, 0.6f, 3f),
-        new Vector3(5.3f, 0.6f, 6f),
-        new Vector3(5.3f, 0.6f, 9f),
-        new Vector3(-5.3f, 0.6f, -9f),
-        new Vector3(-5.3f, 0.6f, -6f),
-        new Vector3(-5.3f, 0.6f, -3f),
-        new Vector3(-5.3f, 0.6f, 3f),
-        new Vector3(-5.3f, 0.6f, 6f),
-        new Vector3(-5.3f, 0.6f, 9f)
+        new Vector3(4.1f, 0.6f, -9f),
+        new Vector3(4.1f, 0.6f, -6f),
+        new Vector3(4.1f, 0.6f, -3f),
+        new Vector3(4.1f, 0.6f, 3f),
+        new Vector3(4.1f, 0.6f, 6f),
+        new Vector3(4.1f, 0.6f, 9f),
+        new Vector3(-4.1f, 0.6f, -9f),
+        new Vector3(-4.1f, 0.6f, -6f),
+        new Vector3(-4.1f, 0.6f, -3f),
+        new Vector3(-4.1f, 0.6f, 3f),
+        new Vector3(-4.1f, 0.6f, 6f),
+        new Vector3(-4.1f, 0.6f, 9f)
     };
 
     void Start()
     {
-        // オブジェクトプールのインスタンスを生成
-        pool = new ObjectPool<GameObject>(
-            CreatePooledItem,       // オブジェクト生成の際の処理
-            OnTakeFromPool,         // オブジェクトを取り出す際の処理
-            OnReturnedToPool,       // オブジェクトを返却する際の処理
-            OnDestroyPoolObject,    // プールが上限を超えた場合の処理
-            true,                   // すでにプール内にいるオブジェクトを返却した際にエラー表示するか
-            12,                     // 初期のプールの容量（★12箇所同時に出すので12に変更）
-            24);                    // プール内オブジェクトの上限数
+        // 登録されたプレハブ（obj）の数だけプールを作成する
+        pools = new ObjectPool<GameObject>[obj.Length];
+
+        for (int i = 0; i < obj.Length; i++)
+        {
+            int index = i; // クロージャ問題の対策
+            pools[i] = new ObjectPool<GameObject>(
+                () => CreatePooledItem(index), // どのプレハブを生成するか指定
+                OnTakeFromPool,
+                OnReturnedToPool,
+                OnDestroyPoolObject,
+                true,
+                12,
+                24
+            );
+        }
 
         // スタート時に、12箇所すべてに一斉にオブジェクトを配置する
         foreach (Vector3 pos in targetPositions)
@@ -44,10 +57,10 @@ public class Generator : MonoBehaviour
         }
     }
 
-    // オブジェクト生成の際の処理
-    GameObject CreatePooledItem()
+    GameObject CreatePooledItem(int index)
     {
-        GameObject item = Instantiate(obj[Random.Range(0, obj.Length)]);
+        // 指定されたインデックスのプレハブを生成
+        GameObject item = Instantiate(obj[index]);
 
         ItemController controller = item.GetComponent<ItemController>();
         if (controller != null)
@@ -58,39 +71,64 @@ public class Generator : MonoBehaviour
         return item;
     }
 
-    // オブジェクトを取り出す際の処理
     void OnTakeFromPool(GameObject obj)
     {
-        obj.SetActive(true);    // オブジェクトをアクティブにする処理
+        obj.SetActive(true);
     }
 
-    // オブジェクトを返却する際の処理
     void OnReturnedToPool(GameObject obj)
     {
         obj.SetActive(false);
     }
 
-    // プールが上限を超えた場合の処理
     void OnDestroyPoolObject(GameObject obj)
     {
+        // 辞書からも削除しておく
+        if (poolDictionary.ContainsKey(obj))
+        {
+            poolDictionary.Remove(obj);
+        }
         Destroy(obj);
     }
 
     // 引数で座標を受け取り、取り出したオブジェクトをその位置に配置する
     public GameObject GetObject(Vector3 spawnPosition)
     {
-        GameObject item = pool.Get();
-        item.transform.position = spawnPosition; // オブジェクトの座標を指定する処理
+        // 毎回「どのプールから取り出すか」をランダムに決定する
+        int randomPoolIndex = Random.Range(0, pools.Length);
+        ObjectPool<GameObject> selectedPool = pools[randomPoolIndex];
+
+        // 選ばれたプールからアイテムを取得
+        GameObject item = selectedPool.Get();
+        item.transform.position = spawnPosition;
+
+        // 返却時に迷子にならないよう「このアイテムはどのプール出身か」を登録
+        if (!poolDictionary.ContainsKey(item))
+        {
+            poolDictionary.Add(item, selectedPool);
+        }
+
+        ItemController controller = item.GetComponent<ItemController>();
+        if (controller != null)
+        {
+            controller.initialPosition = spawnPosition;
+        }
+
         return item;
     }
 
     public void ReleaseObject(GameObject obj)
     {
-        Vector3 lastPosition = obj.transform.position;
+        ItemController controller = obj.GetComponent<ItemController>();
+        Vector3 respawnPosition = controller != null ? controller.initialPosition : obj.transform.position;
 
-        pool.Release(obj);  // プールにオブジェクトを返却する処理
+        // プールを検索し、正しいプールに返却する
+        if (poolDictionary.TryGetValue(obj, out ObjectPool<GameObject> correctPool))
+        {
+            correctPool.Release(obj);
+        }
 
-        // 記憶しておいた元の位置に、即座に新しいオブジェクトを配置する
-        GetObject(lastPosition);
+        // 記憶しておいた「本来の定位置」に、ランダムな新しいオブジェクトを配置する
+        GetObject(respawnPosition);
     }
 }
