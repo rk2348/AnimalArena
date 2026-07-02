@@ -9,10 +9,10 @@ public class ItemController : MonoBehaviour
     float delete = 15.0f;
     float delta = 0;
 
-    private void Start()
+    /*private void Start()
     {
         generator = GetComponent<Generator>();
-    }
+    }*/
 
     void OnCollisionEnter(Collision collision)
     {
@@ -32,7 +32,9 @@ public class ItemController : MonoBehaviour
                 }
 
                 //ìñÇΩÇ¡ÇΩâ ï®ÇâÊñ Ç©ÇÁè¡Ç∑
-                Destroy(gameObject);
+                isThrown = false;
+                delta = 0f;
+                generator.ReleaseObject(gameObject);
             }
         }
         else if (collision.gameObject.CompareTag("Untagged") || collision.gameObject.CompareTag("Ground"))
