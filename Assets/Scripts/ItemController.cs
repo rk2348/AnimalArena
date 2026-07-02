@@ -9,6 +9,11 @@ public class ItemController : MonoBehaviour
     float delete = 15.0f;
     float delta = 0;
 
+    private void Start()
+    {
+        generator = GetComponent<Generator>();
+    }
+
     void OnCollisionEnter(Collision collision)
     {
         if (!isThrown) return;
