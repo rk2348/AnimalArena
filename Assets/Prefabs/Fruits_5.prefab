@@ -155,6 +155,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6fcbc76378f69394d99e61e1e2dfe752, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemController
+  hitPrefab: {fileID: 3626775289549743787, guid: c35f2d3dbd006f44684d7fd9587afc52, type: 3}
+  hitMaterial: {fileID: 2100000, guid: 1eebed954777bae41926b50717009706, type: 2}
   isThrown: 0
   throwerId: 0
   initialPosition: {x: 0, y: 0, z: 0}

@@ -2,31 +2,32 @@ using UnityEngine;
 
 public class ItemController : MonoBehaviour
 {
+    [Header("ヒット時の生成設定")]
+    [Tooltip("当たった時に生成するPrefab")]
+    public GameObject hitPrefab;
+    [Tooltip("生成するPrefabに適用するMaterial")]
+    public Material hitMaterial;
+
     [HideInInspector] public bool isThrown = false;
     [HideInInspector] public int throwerId = 0;
-    [HideInInspector] public Vector3 initialPosition; // �ǉ�: �{���̔z�u�ꏊ���L������ϐ�
+    [HideInInspector] public Vector3 initialPosition;
 
     public Generator generator;
+
     float delete = 15.0f;
     float delta = 0;
-
-    Rigidbody rb; // �ǉ�: �����������Z�b�g�p
+    Rigidbody rb;
 
     void Awake()
     {
-        // �ŏ���Rigidbody���擾���Ă���
         rb = GetComponent<Rigidbody>();
     }
 
-    // �I�u�W�F�N�g���A�N�e�B�u�ɂȂ�i�v�[��������o�����j���тɌĂ΂��
     void OnEnable()
     {
-        // �e���Ԃ�������
         isThrown = false;
         throwerId = 0;
         delta = 0f;
-
-        // �g���񂳂ꂽ�ۂɁA�O�̈ړ����x���]�̗͂��[���Ƀ��Z�b�g����
         if (rb != null)
         {
             rb.linearVelocity = Vector3.zero;
@@ -42,22 +43,35 @@ public class ItemController : MonoBehaviour
         {
             PlayerController hitPlayer = collision.gameObject.GetComponent<PlayerController>();
 
-            // �������{�l�ȊO�ɓ��������ꍇ
             if (hitPlayer != null && hitPlayer.playerId != throwerId)
             {
+                // ヒット時にPrefabを生成してMaterialを変更する処理
+                if (hitPrefab != null)
+                {
+                    // 衝突地点のx, zを使用し、y座標を0.99に固定
+                    Vector3 spawnPos = new Vector3(collision.contacts[0].point.x, -0.99f, collision.contacts[0].point.z);
+
+                    // X軸を270度回転させて生成
+                    GameObject effect = Instantiate(hitPrefab, spawnPos, Quaternion.Euler(270f, 0f, 0f));
+
+                    // Rendererを取得してMaterialを変更
+                    Renderer renderer = effect.GetComponent<Renderer>();
+                    if (renderer != null && hitMaterial != null)
+                    {
+                        renderer.material = hitMaterial;
+                    }
+                }
+
                 if (GameManager.instance != null)
                 {
-                    // �_�������Z
                     GameManager.instance.AddScore(hitPlayer.playerId, 10);
                 }
 
-                // ���������ʕ�����ʂ�������đ����Ɍ��̈ʒu�֍Ĕz�u����
                 generator.ReleaseObject(gameObject);
             }
         }
         else if (collision.gameObject.CompareTag("Untagged") || collision.gameObject.CompareTag("Ground"))
         {
-            // �n�ʂ�ǂɓ���������A�����̃A�C�e���ɖ߂�
             isThrown = false;
         }
     }
@@ -67,10 +81,8 @@ public class ItemController : MonoBehaviour
         this.delta += Time.deltaTime;
         if (this.delta > this.delete)
         {
-            // 15�b�o�߂�����v�[���ɕԂ��A���̈ʒu�ɍĔz�u����
             generator.ReleaseObject(gameObject);
         }
-
         if (transform.position.y < -10f)
         {
             generator.ReleaseObject(gameObject);
