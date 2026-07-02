@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 
 public class PlayerSpawner : MonoBehaviour
 {
@@ -12,6 +13,10 @@ public class PlayerSpawner : MonoBehaviour
     [Tooltip("Player2が出現する場所のTransform")]
     public Transform p2SpawnPoint;
 
+    [Header("ゲーム開始設定")]
+    [Tooltip("スポーンしてから動けるようになるまでの時間（秒）")]
+    public float waitTime = 3f;
+
     void Start()
     {
         if (characterPrefabs == null || characterPrefabs.Length == 0)
@@ -20,21 +25,38 @@ public class PlayerSpawner : MonoBehaviour
             return;
         }
 
-        // 選択されたIDのプレハブを取り出し、P1の位置に生成
+        // --- Player 1 生成 ---
+        // Player1は回転なし (Quaternion.identity)
         GameObject p1 = Instantiate(characterPrefabs[CharacterSettings.P1SelectedID], p1SpawnPoint.position, Quaternion.identity);
-
-        // 生成したキャラのPlayerControllerを取得し、操作IDを1に設定
         PlayerController p1Controller = p1.GetComponent<PlayerController>();
-        if (p1Controller != null) p1Controller.playerId = 1;
+        if (p1Controller != null)
+        {
+            p1Controller.playerId = 1;
+            p1Controller.enabled = false; // 一旦スクリプトを停止して動けなくする
+        }
 
-
-        // Player 2 生成
-
-        // 選択されたIDのプレハブを取り出し、P2の位置に生成
-        GameObject p2 = Instantiate(characterPrefabs[CharacterSettings.P2SelectedID], p2SpawnPoint.position, p2SpawnPoint.rotation);
-
-        // 生成したキャラのPlayerControllerを取得し、操作IDを2に設定
+        // --- Player 2 生成 ---
+        // 【修正】Player2をY軸で180度回転させて生成 (Quaternion.Euler(0, 180f, 0))
+        GameObject p2 = Instantiate(characterPrefabs[CharacterSettings.P2SelectedID], p2SpawnPoint.position, Quaternion.Euler(0, 180f, 0));
         PlayerController p2Controller = p2.GetComponent<PlayerController>();
-        if (p2Controller != null) p2Controller.playerId = 2;
+        if (p2Controller != null)
+        {
+            p2Controller.playerId = 2;
+            p2Controller.enabled = false; // 一旦スクリプトを停止して動けなくする
+        }
+
+        // 3秒後に動かせるようにするタイマー（コルーチン）を開始
+        StartCoroutine(EnablePlayersRoutine(p1Controller, p2Controller));
+    }
+
+    // --- 待機してからスクリプトをオンにする処理 ---
+    IEnumerator EnablePlayersRoutine(PlayerController p1, PlayerController p2)
+    {
+        // 指定した秒数（waitTime）だけ処理をここで一時停止する
+        yield return new WaitForSeconds(waitTime);
+
+        // 時間が経ったら両プレイヤーのスクリプトをオンにして操作可能にする
+        if (p1 != null) p1.enabled = true;
+        if (p2 != null) p2.enabled = true;
     }
 }

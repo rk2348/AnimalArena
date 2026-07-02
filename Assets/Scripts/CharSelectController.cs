@@ -7,7 +7,7 @@ public class CharSelectController : MonoBehaviour
 {
     [Header("キャラクター設定")]
     [Tooltip("選択できるキャラクターの総数")]
-    public int characterCount = 2;
+    public int characterCount = 4;
 
     [Header("UIカーソルの設定")]
     [Tooltip("Player1用のカーソル画像(RectTransform)")]
@@ -15,10 +15,8 @@ public class CharSelectController : MonoBehaviour
     [Tooltip("Player2用のカーソル画像(RectTransform)")]
     public RectTransform p2Cursor;
 
-    [Tooltip("キャラクターアイコン同士の間隔(X軸)")]
-    public float xOffset = 150f;
-    [Tooltip("最初のキャラクターアイコンの基準位置")]
-    public Vector2 startPos = new Vector2(-75f, 0);
+    [Tooltip("カーソルが移動できるX座標のリスト")]
+    public float[] xPositions = new float[] { -600f, -200f, 200f, 600f };
 
     [Header("シーン遷移")]
     [Tooltip("次に読み込むゲーム本編のシーン名")]
@@ -42,9 +40,12 @@ public class CharSelectController : MonoBehaviour
         if (p1Cursor != null) p1Image = p1Cursor.GetComponent<Image>();
         if (p2Cursor != null) p2Image = p2Cursor.GetComponent<Image>();
 
+        // 配列の長さに合わせてキャラクター総数を自動設定（安全対策）
+        characterCount = xPositions.Length;
+
         // 初期位置の更新
-        UpdateCursorPosition(p1Cursor, p1Index, 50f);
-        UpdateCursorPosition(p2Cursor, p2Index, -50f);
+        UpdateCursorPosition(p1Cursor, p1Index, -250f);
+        UpdateCursorPosition(p2Cursor, p2Index, -400f);
     }
 
     void Update()
@@ -82,8 +83,8 @@ public class CharSelectController : MonoBehaviour
         }
 
         // カーソル位置の更新
-        if (!p1Ready) UpdateCursorPosition(p1Cursor, p1Index, 50f);
-        if (!p2Ready) UpdateCursorPosition(p2Cursor, p2Index, -50f);
+        if (!p1Ready) UpdateCursorPosition(p1Cursor, p1Index, -250f);
+        if (!p2Ready) UpdateCursorPosition(p2Cursor, p2Index, -400f);
     }
 
     // カーソルを移動させる処理
@@ -97,9 +98,10 @@ public class CharSelectController : MonoBehaviour
     // カーソルのUI座標を更新する処理
     void UpdateCursorPosition(RectTransform cursor, int index, float yOffset)
     {
-        if (cursor != null)
+        if (cursor != null && index >= 0 && index < xPositions.Length)
         {
-            cursor.anchoredPosition = new Vector2(startPos.x + (index * xOffset), startPos.y + yOffset);
+            // 配列からX座標を取得して設定
+            cursor.anchoredPosition = new Vector2(xPositions[index], yOffset);
         }
     }
 
