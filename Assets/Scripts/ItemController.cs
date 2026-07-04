@@ -73,18 +73,6 @@ public class ItemController : MonoBehaviour
                 generator.ReleaseObject(gameObject);
             }
         }
-        // 木に乗った時の処理を追加（タグが "Tree" であることを想定）
-        else if (collision.gameObject.CompareTag("Tree"))
-        {
-            Debug.Log($"ぶつかった相手: {collision.gameObject.name}, Tag: {collision.gameObject.tag}, isThrown: {isThrown}");
-            isThrown = false;
-            if (rb != null)
-            {
-                // X軸とZ軸の位置(Position)および回転(Rotation)を固定して滑り落ちるのを防ぐ
-                rb.constraints = RigidbodyConstraints.FreezePositionX | RigidbodyConstraints.FreezePositionZ |
-                                 RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
-            }
-        }
         else if (collision.gameObject.CompareTag("Untagged") || collision.gameObject.CompareTag("Ground"))
         {
             isThrown = false;
