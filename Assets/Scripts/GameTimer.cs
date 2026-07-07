@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections;
-using UnityEngine.SceneManagement;
 
 public class GameTimer : MonoBehaviour
 {
@@ -67,6 +66,9 @@ public class GameTimer : MonoBehaviour
             p.enabled = false;
         }
 
-        SceneManager.LoadScene("Results");
+        if (GameManager.instance != null)
+        {
+            GameManager.instance.GameOver();
+        }
     }
 }

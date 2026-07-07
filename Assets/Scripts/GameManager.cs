@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
@@ -12,6 +13,8 @@ public class GameManager : MonoBehaviour
     [Header("UI設定")]
     public Text p1ScoreText; // Player1のスコア表示Text
     public Text p2ScoreText; // Player2のスコア表示Text
+
+    public static string winnerText = "";
 
     void Awake()
     {
@@ -54,5 +57,23 @@ public class GameManager : MonoBehaviour
         {
             p2ScoreText.text = "2P : " + p2Score;
         }
+    }
+
+    public void GameOver()
+    {
+        if (p1Score > p2Score)
+        {
+            winnerText = "1P の勝ち！";
+        }
+        else if (p2Score > p1Score)
+        {
+            winnerText = "2P の勝ち！";
+        }
+        else
+        {
+            winnerText = "引き分け！";
+        }
+
+        SceneManager.LoadScene("Results");
     }
 }
