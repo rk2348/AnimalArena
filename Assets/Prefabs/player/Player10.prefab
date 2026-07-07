@@ -751,7 +751,7 @@ GameObject:
   - component: {fileID: 626324604898120589}
   - component: {fileID: 1604005746092600335}
   m_Layer: 0
-  m_Name: Player_5
+  m_Name: Player10
   m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -859,12 +859,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 945b1e94772273e44a6d2c3251455bdc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  playerId: 5
+  playerId: 1
   moveSpeed: 5
   rotateSpeed: 10
-  grabRange: 2
+  player1MinZ: -9.5
+  player2MaxZ: 9.5
+  minX: -2.15
+  maxX: 2.15
   holdPosition: {fileID: 2624669102126674380}
   throwForce: 15
+  throwUpForce: 5
+  grabForwardOffset: 1.5
+  grabBoxSize: {x: 2, y: 4, z: 2}
 --- !u!1 &4383361777723378919
 GameObject:
   m_ObjectHideFlags: 0

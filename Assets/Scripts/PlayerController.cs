@@ -11,16 +11,36 @@ public class PlayerController : MonoBehaviour
     public float moveSpeed = 5f;
     public float rotateSpeed = 10f;
 
+    [Header("移動範囲の制限")]
+    [Tooltip("Player1のZ軸の最小値（手前の壁）")]
+    public float player1MinZ = -9.5f;
+    [Tooltip("Player2のZ軸の最大値（奥の壁）")]
+    public float player2MaxZ = 9.5f;
+    [Tooltip("X軸の最小値（左の壁）")]
+    public float minX = -2.15f;
+    [Tooltip("X軸の最大値（右の壁）")]
+    public float maxX = 2.15f;
+
     [Header("その他の処理")]
-    public float grabRange = 2f;
     public Transform holdPosition;
-    public float throwForce = 15f; //アイテムを投げる力
+
+    // --- 投げる力の設定 ---
+    [Tooltip("前方に投げる力")]
+    public float throwForce = 15f;
+    [Tooltip("上に投げる力（放物線を描くため）")]
+    public float throwUpForce = 5f;
+
+    [Header("アイテム取得判定の設定")]
+    // --- 【変更】前だけでなく、上下左右にもずらせるようにVector3に変更 ---
+    [Tooltip("判定エリアの中心をプレイヤーからどれくらいずらすか (X:左右, Y:上下, Z:前後)")]
+    public Vector3 grabBoxOffset = new Vector3(0f, 0f, 1.5f);
+    [Tooltip("判定エリアのサイズ (X:横幅, Y:高さ, Z:奥行き)")]
+    public Vector3 grabBoxSize = new Vector3(2f, 4f, 2f);
 
     private Rigidbody rb;
     private Vector3 movement;
     private GameObject carriedItem;
 
-    // --- 【追加】アニメーター ---
     private Animator anim;
 
     void Start()
@@ -28,7 +48,6 @@ public class PlayerController : MonoBehaviour
         rb = GetComponent<Rigidbody>();
         rb.freezeRotation = true;
 
-        // キャラクターのモデルが子オブジェクトにある場合も考慮して取得します
         anim = GetComponentInChildren<Animator>();
 
         if (holdPosition == null)
@@ -82,10 +101,9 @@ public class PlayerController : MonoBehaviour
             movement = new Vector3(moveX, 0f, moveZ).normalized;
         }
 
-        // --- 【追加】アニメーションの更新 ---
+        // --- アニメーションの更新 ---
         if (anim != null)
         {
-            // 移動入力があるかどうか（少しでも入力があれば true になる）
             bool isMoving = movement.sqrMagnitude > 0.01f;
             anim.SetBool("isRunning", isMoving);
         }
@@ -103,14 +121,24 @@ public class PlayerController : MonoBehaviour
         Vector3 velocity = movement * moveSpeed;
 
         // --- 【Z軸の制限】境界を越えようとする「速度」をキャンセル ---
-        if (playerId == 1 && transform.position.z >= 0f && velocity.z > 0f)
+        if (playerId == 1)
         {
-            velocity.z = 0f; // Player1が z=0 にいて、さらに奥(プラス方向)へ行こうとしたら止める
+            // センターライン(0)を超えようとしたら止める
+            if (transform.position.z >= 0f && velocity.z > 0f) velocity.z = 0f;
+            // 外側の壁(-9.5)を超えようとしたら止める
+            if (transform.position.z <= player1MinZ && velocity.z < 0f) velocity.z = 0f;
         }
-        else if (playerId == 2 && transform.position.z <= 0f && velocity.z < 0f)
+        else if (playerId == 2)
         {
-            velocity.z = 0f; // Player2が z=0 にいて、さらに手前(マイナス方向)へ行こうとしたら止める
+            // センターライン(0)を超えようとしたら止める
+            if (transform.position.z <= 0f && velocity.z < 0f) velocity.z = 0f;
+            // 外側の壁(9.5)を超えようとしたら止める
+            if (transform.position.z >= player2MaxZ && velocity.z > 0f) velocity.z = 0f;
         }
+
+        // --- 【X軸の制限】境界を越えようとする「速度」をキャンセル ---
+        if (transform.position.x <= minX && velocity.x < 0f) velocity.x = 0f;
+        if (transform.position.x >= maxX && velocity.x > 0f) velocity.x = 0f;
 
         // 移動の適用
         rb.linearVelocity = new Vector3(velocity.x, rb.linearVelocity.y, velocity.z);
@@ -123,21 +151,26 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    // --- 【Z軸の制限】物理演算後に位置を強制的に補正 ---
     void LateUpdate()
     {
         Vector3 pos = transform.position;
 
-        if (playerId == 1 && pos.z > 0f)
+        // --- 【Z軸の制限】物理演算後に位置を強制的に補正 ---
+        if (playerId == 1)
         {
-            pos.z = 0f;
-            transform.position = pos;
+            // Player1のZ座標を -9.5(player1MinZ) から 0 の間に制限する
+            pos.z = Mathf.Clamp(pos.z, player1MinZ, 0f);
         }
-        else if (playerId == 2 && pos.z < 0f)
+        else if (playerId == 2)
         {
-            pos.z = 0f;
-            transform.position = pos;
+            // Player2のZ座標を 0 から 9.5(player2MaxZ) の間に制限する
+            pos.z = Mathf.Clamp(pos.z, 0f, player2MaxZ);
         }
+
+        // --- 【X軸の制限】物理演算後に位置を強制的に補正 ---
+        pos.x = Mathf.Clamp(pos.x, minX, maxX);
+
+        transform.position = pos;
     }
 
     void HandleAction()
@@ -148,23 +181,38 @@ public class PlayerController : MonoBehaviour
 
     void TryGrabItem()
     {
-        Collider[] hitColliders = Physics.OverlapSphere(transform.position, grabRange);
+        // --- 【変更】プレイヤーの向きに合わせてOffset（ズレ）を適用する ---
+        Vector3 boxCenter = transform.position + (transform.rotation * grabBoxOffset);
+
+        Collider[] hitColliders = Physics.OverlapBox(boxCenter, grabBoxSize / 2f, transform.rotation);
+
+        GameObject closestItem = null;
+        float minDistance = float.MaxValue;
+
         foreach (var hitCollider in hitColliders)
         {
             if (hitCollider.CompareTag("Item"))
             {
-                carriedItem = hitCollider.gameObject;
-                Rigidbody itemRb = carriedItem.GetComponent<Rigidbody>();
-                if (itemRb != null) itemRb.isKinematic = true;
-
-                Collider itemCol = carriedItem.GetComponent<Collider>();
-                if (itemCol != null) itemCol.enabled = false;
-
-                ItemController itemCtrl = carriedItem.GetComponent<ItemController>();
-                if (itemCtrl != null) itemCtrl.isThrown = false;
-
-                break;
+                float distance = Vector3.Distance(transform.position, hitCollider.transform.position);
+                if (distance < minDistance)
+                {
+                    minDistance = distance;
+                    closestItem = hitCollider.gameObject;
+                }
             }
+        }
+
+        if (closestItem != null)
+        {
+            carriedItem = closestItem;
+            Rigidbody itemRb = carriedItem.GetComponent<Rigidbody>();
+            if (itemRb != null) itemRb.isKinematic = true;
+
+            Collider itemCol = carriedItem.GetComponent<Collider>();
+            if (itemCol != null) itemCol.enabled = false;
+
+            ItemController itemCtrl = carriedItem.GetComponent<ItemController>();
+            if (itemCtrl != null) itemCtrl.isThrown = false;
         }
     }
 
@@ -177,7 +225,9 @@ public class PlayerController : MonoBehaviour
         {
             itemRb.isKinematic = false;
             itemRb.linearVelocity = Vector3.zero;
-            itemRb.AddForce(transform.forward * throwForce, ForceMode.Impulse);
+
+            Vector3 throwDirection = (transform.forward * throwForce) + (Vector3.up * throwUpForce);
+            itemRb.AddForce(throwDirection, ForceMode.Impulse);
         }
 
         Collider itemCol = carriedItem.GetComponent<Collider>();
@@ -210,5 +260,16 @@ public class PlayerController : MonoBehaviour
         if (itemCtrl != null) itemCtrl.isThrown = false;
 
         carriedItem = null;
+    }
+
+    void OnDrawGizmosSelected()
+    {
+        Gizmos.color = new Color(0, 1, 0, 0.3f);
+
+        // --- 【変更】エディタの描画用も新しいOffsetの計算に合わせる ---
+        Vector3 boxCenter = transform.position + (transform.rotation * grabBoxOffset);
+
+        Gizmos.matrix = Matrix4x4.TRS(boxCenter, transform.rotation, Vector3.one);
+        Gizmos.DrawCube(Vector3.zero, grabBoxSize);
     }
 }

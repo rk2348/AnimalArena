@@ -25,13 +25,23 @@ public class ItemController : MonoBehaviour
 
     void OnEnable()
     {
-        Collider col = GetComponent<Collider>();        
+        // プレイヤーがアイテムを持ったまま再利用（プーリング）された時のために、コライダーをオンに戻す
+        Collider col = GetComponent<Collider>();
+        if (col != null)
+        {
+            col.enabled = true;
+        }
 
         isThrown = false;
         throwerId = 0;
         delta = 0f;
+
+        // Rigidbodyの状態を完全にリセットする
         if (rb != null)
         {
+            // 速度（linearVelocity）を操作する前に、必ず isKinematic を false に戻す！
+            rb.isKinematic = false;
+
             rb.linearVelocity = Vector3.zero;
             rb.angularVelocity = Vector3.zero;
             rb.constraints = RigidbodyConstraints.None;
@@ -40,6 +50,24 @@ public class ItemController : MonoBehaviour
 
     void OnCollisionEnter(Collision collision)
     {
+        // 触れたものの「名前」と「タグ」をコンソールに表示する
+        Debug.Log($"アイテムが衝突しました！ 名前: {collision.gameObject.name} / Tag: {collision.gameObject.tag}");
+
+        // --- 【追加】TreeTagに触れたら位置を固定する ---
+        if (collision.gameObject.CompareTag("Tree"))
+        {
+            if (rb != null)
+            {
+                // その場にピタッと止めるため、勢いをゼロにして物理演算をオフにする
+                rb.linearVelocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
+                rb.isKinematic = true;
+            }
+
+            isThrown = false; // 投げられた状態を解除
+            return; // これ以上、他の当たり判定処理（プレイヤーや地面の判定）を行わない
+        }
+
         if (!isThrown) return;
 
         if (collision.gameObject.CompareTag("Player"))
@@ -51,7 +79,7 @@ public class ItemController : MonoBehaviour
                 // ヒット時にPrefabを生成してMaterialを変更する処理
                 if (hitPrefab != null)
                 {
-                    // 衝突地点のx, zを使用し、y座標を0.99に固定
+                    // 衝突地点のx, zを使用し、y座標を-0.99に固定
                     Vector3 spawnPos = new Vector3(collision.contacts[0].point.x, -0.99f, collision.contacts[0].point.z);
 
                     // X軸を270度回転させて生成
