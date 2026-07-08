@@ -1852,7 +1852,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameTimer
   timerText: {fileID: 1913100593}
-  gameTime: 10
+  gameTime: 60
   startDelay: 3
 --- !u!1 &709113912
 GameObject:
@@ -3619,6 +3619,7 @@ MonoBehaviour:
   - {fileID: 1232152260046512734, guid: 2385c685e92581845a01da6d642e5e25, type: 3}
   - {fileID: 3720680382025398742, guid: 58b5a4dbdfbdc8e41ba1a1a0fc2372a9, type: 3}
   - {fileID: 1232275187199985444, guid: 8631b55c6fd34a24dba7b695a653b295, type: 3}
+  - {fileID: 2821606996812319385, guid: 8dddc69aa0cccbb499fc1ca67221f339, type: 3}
   - {fileID: 4634735487258779839, guid: 41248c73c5dcde14e873b1de81185075, type: 3}
 --- !u!4 &1800069942
 Transform:

@@ -31,7 +31,6 @@ public class PlayerController : MonoBehaviour
     public float throwUpForce = 5f;
 
     [Header("アイテム取得判定の設定")]
-    // --- 【変更】前だけでなく、上下左右にもずらせるようにVector3に変更 ---
     [Tooltip("判定エリアの中心をプレイヤーからどれくらいずらすか (X:左右, Y:上下, Z:前後)")]
     public Vector3 grabBoxOffset = new Vector3(0f, 0f, 1.5f);
     [Tooltip("判定エリアのサイズ (X:横幅, Y:高さ, Z:奥行き)")]
@@ -123,16 +122,12 @@ public class PlayerController : MonoBehaviour
         // --- 【Z軸の制限】境界を越えようとする「速度」をキャンセル ---
         if (playerId == 1)
         {
-            // センターライン(0)を超えようとしたら止める
             if (transform.position.z >= 0f && velocity.z > 0f) velocity.z = 0f;
-            // 外側の壁(-9.5)を超えようとしたら止める
             if (transform.position.z <= player1MinZ && velocity.z < 0f) velocity.z = 0f;
         }
         else if (playerId == 2)
         {
-            // センターライン(0)を超えようとしたら止める
             if (transform.position.z <= 0f && velocity.z < 0f) velocity.z = 0f;
-            // 外側の壁(9.5)を超えようとしたら止める
             if (transform.position.z >= player2MaxZ && velocity.z > 0f) velocity.z = 0f;
         }
 
@@ -158,12 +153,10 @@ public class PlayerController : MonoBehaviour
         // --- 【Z軸の制限】物理演算後に位置を強制的に補正 ---
         if (playerId == 1)
         {
-            // Player1のZ座標を -9.5(player1MinZ) から 0 の間に制限する
             pos.z = Mathf.Clamp(pos.z, player1MinZ, 0f);
         }
         else if (playerId == 2)
         {
-            // Player2のZ座標を 0 から 9.5(player2MaxZ) の間に制限する
             pos.z = Mathf.Clamp(pos.z, 0f, player2MaxZ);
         }
 
@@ -181,7 +174,6 @@ public class PlayerController : MonoBehaviour
 
     void TryGrabItem()
     {
-        // --- 【変更】プレイヤーの向きに合わせてOffset（ズレ）を適用する ---
         Vector3 boxCenter = transform.position + (transform.rotation * grabBoxOffset);
 
         Collider[] hitColliders = Physics.OverlapBox(boxCenter, grabBoxSize / 2f, transform.rotation);
@@ -213,6 +205,10 @@ public class PlayerController : MonoBehaviour
 
             ItemController itemCtrl = carriedItem.GetComponent<ItemController>();
             if (itemCtrl != null) itemCtrl.isThrown = false;
+
+            // ▼ 追加：卵を拾ったときもisThrownをリセット
+            EggItemController eggItemCtrl = carriedItem.GetComponent<EggItemController>();
+            if (eggItemCtrl != null) eggItemCtrl.isThrown = false;
         }
     }
 
@@ -226,7 +222,7 @@ public class PlayerController : MonoBehaviour
             itemRb.isKinematic = false;
             itemRb.linearVelocity = Vector3.zero;
 
-            // --- 変更: 前方向と上方向の力のベース値を設定 ---
+            // --- 前方向と上方向の力のベース値を設定 ---
             float currentThrowForce = throwForce;
             float currentThrowUpForce = throwUpForce;
 
@@ -234,7 +230,7 @@ public class PlayerController : MonoBehaviour
             if (carriedItem.GetComponent<BombItemController>() != null)
             {
                 currentThrowUpForce *= 1.0f; // 爆弾の時は高めの放物線にする
-                currentThrowForce *= 0.5f;   // --- 追加: 爆弾の時だけ前への力を弱くする ---
+                currentThrowForce *= 0.5f;   // 爆弾の時だけ前への力を弱くする
             }
 
             // 調整された力を使って投げる方向を計算
@@ -245,7 +241,7 @@ public class PlayerController : MonoBehaviour
         Collider itemCol = carriedItem.GetComponent<Collider>();
         if (itemCol != null) itemCol.enabled = true;
 
-        // --- 以下は元の処理と同じ ---
+        // --- 各アイテムコントローラーに投げた情報を伝える ---
         ItemController itemCtrl = carriedItem.GetComponent<ItemController>();
         if (itemCtrl != null)
         {
@@ -267,6 +263,14 @@ public class PlayerController : MonoBehaviour
             bombItemCtrl.throwerId = this.playerId;
         }
 
+        // ▼ 追加：卵の処理
+        EggItemController eggItemCtrl = carriedItem.GetComponent<EggItemController>();
+        if (eggItemCtrl != null)
+        {
+            eggItemCtrl.isThrown = true;
+            eggItemCtrl.throwerId = this.playerId;
+        }
+
         carriedItem = null;
     }
 
@@ -286,6 +290,10 @@ public class PlayerController : MonoBehaviour
         ItemController itemCtrl = carriedItem.GetComponent<ItemController>();
         if (itemCtrl != null) itemCtrl.isThrown = false;
 
+        // ▼ 追加：卵を置いたときはisThrownをfalseにする（当たり判定を無効化）
+        EggItemController eggItemCtrl = carriedItem.GetComponent<EggItemController>();
+        if (eggItemCtrl != null) eggItemCtrl.isThrown = false;
+
         carriedItem = null;
     }
 
@@ -293,7 +301,6 @@ public class PlayerController : MonoBehaviour
     {
         Gizmos.color = new Color(0, 1, 0, 0.3f);
 
-        // --- 【変更】エディタの描画用も新しいOffsetの計算に合わせる ---
         Vector3 boxCenter = transform.position + (transform.rotation * grabBoxOffset);
 
         Gizmos.matrix = Matrix4x4.TRS(boxCenter, transform.rotation, Vector3.one);
