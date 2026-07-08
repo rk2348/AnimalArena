@@ -89,7 +89,7 @@ public class BombItemController : MonoBehaviour
             ren.enabled = false;
         }
 
-        // SE再生（2Dサウンド）
+        // SE再生
         if (explosionSE != null)
         {
             GameObject audioObj = new GameObject("ExplosionAudioTemp");
@@ -105,7 +105,7 @@ public class BombItemController : MonoBehaviour
             Debug.LogWarning("explosionSE が設定されていません。Inspectorを確認してください。");
         }
 
-        // エフェクトの生成と、当たり判定を行うための初期化
+        // エフェクトの生成と当たり判定の初期化
         if (explosionSpherePrefab != null)
         {
             GameObject sphere = Instantiate(explosionSpherePrefab, transform.position, Quaternion.identity);
@@ -114,15 +114,13 @@ public class BombItemController : MonoBehaviour
 
             ExplosionSphereBehavior behavior = sphere.AddComponent<ExplosionSphereBehavior>();
 
-            // 修正箇所：エフェクト側に必要な情報（投げた人、スコア、停止時間）を渡す
+            // エフェクト側に必要な情報を渡す
             behavior.Initialize(explosionRadius * 2f, sphereExpansionSpeed, throwerId, bombScore, freezeDuration);
         }
         else
         {
             Debug.LogError("explosionSpherePrefab が設定されていません");
         }
-
-        // ここにあった一瞬の当たり判定処理を削除し、エフェクト側（ExplosionSphereBehavior）に移行しました
 
         if (generator != null) generator.ReleaseObject(gameObject);
         else Destroy(gameObject);
@@ -145,14 +143,11 @@ public class BombItemController : MonoBehaviour
     }
 }
 
-// =====================================================================
-// =====================================================================
 public class ExplosionSphereBehavior : MonoBehaviour
 {
     private float targetScaleValue;
     private float expansionSpeed;
 
-    // 追加した変数
     private int throwerId;
     private int bombScore;
     private float freezeDuration;
@@ -187,12 +182,10 @@ public class ExplosionSphereBehavior : MonoBehaviour
             float progress = currentScale / targetScaleValue;
             transform.localScale = Vector3.Lerp(initialScale, targetScale, progress);
 
-            // アルファ値（透明度）を調整
             float currentAlpha = Mathf.Lerp(sphereColor.a, 0f, progress);
             sphereRenderer.material.color = new Color(sphereColor.r, sphereColor.g, sphereColor.b, currentAlpha);
 
-            // --- 追加箇所：エフェクトの大きさに合わせて毎フレーム当たり判定を行う ---
-            float currentRadius = currentScale / 2f; // Scaleは直径なので半分にして半径を求める
+            float currentRadius = currentScale / 2f;
             Collider[] hitColliders = Physics.OverlapSphere(transform.position, currentRadius);
 
             foreach (Collider hitCollider in hitColliders)
@@ -201,10 +194,9 @@ public class ExplosionSphereBehavior : MonoBehaviour
                 {
                     PlayerController hitPlayer = hitCollider.GetComponentInParent<PlayerController>();
 
-                    // 「自分ではない」かつ「まだこの爆風に当たっていない」場合のみ処理
                     if (hitPlayer != null && hitPlayer.playerId != throwerId && !hitPlayers.Contains(hitPlayer))
                     {
-                        hitPlayers.Add(hitPlayer); // 当たったリストに追加し、二重ヒットを防止
+                        hitPlayers.Add(hitPlayer);
 
                         if (GameManager.instance != null)
                         {
@@ -221,7 +213,6 @@ public class ExplosionSphereBehavior : MonoBehaviour
         Destroy(gameObject);
     }
 
-    // BombItemControllerから移動させたフリーズ処理
     private IEnumerator FreezePlayerRoutine(PlayerController targetPlayer)
     {
         targetPlayer.enabled = false;

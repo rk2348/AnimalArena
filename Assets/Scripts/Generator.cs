@@ -103,7 +103,6 @@ public class Generator : MonoBehaviour
             poolDictionary.Add(item, selectedPool);
         }
 
-        // --- すべてのコントローラータイプの initialPosition（初期位置）を記録 ---
         ItemController controller = item.GetComponent<ItemController>();
         if (controller != null) controller.initialPosition = spawnPosition;
 
@@ -120,7 +119,6 @@ public class Generator : MonoBehaviour
     {
         Vector3 respawnPosition = obj.transform.position;
 
-        // --- どのコントローラーが付いているか判定し、正しい初期位置を取得 ---
         ItemController controller = obj.GetComponent<ItemController>();
         if (controller != null) respawnPosition = controller.initialPosition;
 

@@ -24,7 +24,7 @@ public class PlayerController : MonoBehaviour
     [Header("その他の処理")]
     public Transform holdPosition;
 
-    // --- 投げる力の設定 ---
+    // 投げる力の設定
     [Tooltip("前方に投げる力")]
     public float throwForce = 15f;
     [Tooltip("上に投げる力（放物線を描くため）")]
@@ -60,7 +60,7 @@ public class PlayerController : MonoBehaviour
         float moveX = 0f;
         float moveZ = 0f;
 
-        // --- プレイヤーごとの操作切り替え ---
+        // プレイヤーごとの操作切り替え
         if (playerId == 1)
         {
             // Player 1 (WASD)
@@ -100,7 +100,7 @@ public class PlayerController : MonoBehaviour
             movement = new Vector3(moveX, 0f, moveZ).normalized;
         }
 
-        // --- アニメーションの更新 ---
+        // アニメーションの更新
         if (anim != null)
         {
             bool isMoving = movement.sqrMagnitude > 0.01f;
@@ -119,7 +119,7 @@ public class PlayerController : MonoBehaviour
     {
         Vector3 velocity = movement * moveSpeed;
 
-        // --- 【Z軸の制限】境界を越えようとする「速度」をキャンセル ---
+        // 境界を越えようとする「速度」をキャンセル
         if (playerId == 1)
         {
             if (transform.position.z >= 0f && velocity.z > 0f) velocity.z = 0f;
@@ -131,7 +131,7 @@ public class PlayerController : MonoBehaviour
             if (transform.position.z >= player2MaxZ && velocity.z > 0f) velocity.z = 0f;
         }
 
-        // --- 【X軸の制限】境界を越えようとする「速度」をキャンセル ---
+        // 境界を越えようとする「速度」をキャンセル
         if (transform.position.x <= minX && velocity.x < 0f) velocity.x = 0f;
         if (transform.position.x >= maxX && velocity.x > 0f) velocity.x = 0f;
 
@@ -150,7 +150,7 @@ public class PlayerController : MonoBehaviour
     {
         Vector3 pos = transform.position;
 
-        // --- 【Z軸の制限】物理演算後に位置を強制的に補正 ---
+        // 物理演算後に位置を強制的に補正
         if (playerId == 1)
         {
             pos.z = Mathf.Clamp(pos.z, player1MinZ, 0f);
@@ -160,7 +160,7 @@ public class PlayerController : MonoBehaviour
             pos.z = Mathf.Clamp(pos.z, 0f, player2MaxZ);
         }
 
-        // --- 【X軸の制限】物理演算後に位置を強制的に補正 ---
+        // 物理演算後に位置を強制的に補正
         pos.x = Mathf.Clamp(pos.x, minX, maxX);
 
         transform.position = pos;
@@ -206,7 +206,6 @@ public class PlayerController : MonoBehaviour
             ItemController itemCtrl = carriedItem.GetComponent<ItemController>();
             if (itemCtrl != null) itemCtrl.isThrown = false;
 
-            // ▼ 追加：卵を拾ったときもisThrownをリセット
             EggItemController eggItemCtrl = carriedItem.GetComponent<EggItemController>();
             if (eggItemCtrl != null) eggItemCtrl.isThrown = false;
         }
@@ -222,7 +221,7 @@ public class PlayerController : MonoBehaviour
             itemRb.isKinematic = false;
             itemRb.linearVelocity = Vector3.zero;
 
-            // --- 前方向と上方向の力のベース値を設定 ---
+            // 前方向と上方向の力のベース値を設定
             float currentThrowForce = throwForce;
             float currentThrowUpForce = throwUpForce;
 
@@ -241,7 +240,7 @@ public class PlayerController : MonoBehaviour
         Collider itemCol = carriedItem.GetComponent<Collider>();
         if (itemCol != null) itemCol.enabled = true;
 
-        // --- 各アイテムコントローラーに投げた情報を伝える ---
+        // 各アイテムコントローラーに投げた情報を伝える
         ItemController itemCtrl = carriedItem.GetComponent<ItemController>();
         if (itemCtrl != null)
         {
@@ -263,7 +262,7 @@ public class PlayerController : MonoBehaviour
             bombItemCtrl.throwerId = this.playerId;
         }
 
-        // ▼ 追加：卵の処理
+        // 卵の処理
         EggItemController eggItemCtrl = carriedItem.GetComponent<EggItemController>();
         if (eggItemCtrl != null)
         {
@@ -290,7 +289,7 @@ public class PlayerController : MonoBehaviour
         ItemController itemCtrl = carriedItem.GetComponent<ItemController>();
         if (itemCtrl != null) itemCtrl.isThrown = false;
 
-        // ▼ 追加：卵を置いたときはisThrownをfalseにする（当たり判定を無効化）
+        // 卵を置いたときはisThrownをfalseにする
         EggItemController eggItemCtrl = carriedItem.GetComponent<EggItemController>();
         if (eggItemCtrl != null) eggItemCtrl.isThrown = false;
 

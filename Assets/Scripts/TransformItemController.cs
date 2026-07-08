@@ -44,7 +44,6 @@ public class TransformItemController : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Tree"))
         {
-            // ???????????????????????
             if (collision.contacts.Length > 0 && collision.contacts[0].normal.y > 0.5f)
             {
                 if (rb != null)
@@ -60,13 +59,11 @@ public class TransformItemController : MonoBehaviour
         if (!isThrown) return;
 
         if (collision.gameObject.CompareTag("Player") || collision.transform.root.CompareTag("Player"))
-        {
-            // PlayerController             
+        {         
             PlayerController hitPlayer = collision.gameObject.GetComponentInParent<PlayerController>();
 
             if (hitPlayer != null && hitPlayer.playerId != throwerId)
-            {
-                // SE                 
+            {     
                 if (hitSE != null)
                 {
                     AudioSource.PlayClipAtPoint(hitSE, transform.position);
@@ -104,29 +101,27 @@ public class TransformItemController : MonoBehaviour
     {
         if (targetPlayer.transform.Find("TransformedDummy") != null) yield break;
 
-        // 1. 操作を無効化し、物理を完全に固定する
+        // 操作を無効化し、物理を完全に固定する
         targetPlayer.enabled = false;
         Rigidbody targetRb = targetPlayer.GetComponent<Rigidbody>();
         if (targetRb != null)
         {
             targetRb.linearVelocity = Vector3.zero;
             targetRb.angularVelocity = Vector3.zero;
-            // isKinematic = true で外力・衝突による移動をすべて無効化（位置を完全固定）
+            // isKinematic = true で外力・衝突による移動をすべて無効化
             targetRb.isKinematic = true;
         }
 
         // 走りアニメーションを停止する
         Animator targetAnim = targetPlayer.GetComponentInChildren<Animator>();
         if (targetAnim != null) targetAnim.SetBool("isRunning", false);
-
-        // 2.  iRenderer         
+     
         Renderer[] originalRenderers = targetPlayer.GetComponentsInChildren<Renderer>();
         foreach (Renderer r in originalRenderers)
         {
             r.enabled = false;
         }
-
-        // 3.  Prefab         
+        
         GameObject dummyObj = null;
         if (transformPrefab != null)
         {
@@ -134,18 +129,16 @@ public class TransformItemController : MonoBehaviour
             dummyObj.name = "TransformedDummy";
             dummyObj.transform.SetParent(targetPlayer.transform);
         }
-
-        // 4.          
+         
         yield return new WaitForSeconds(transformDuration);
-
-        // 5.          
+        
         if (dummyObj != null) Destroy(dummyObj);
         foreach (Renderer r in originalRenderers)
         {
             if (r != null) r.enabled = true;
         }
 
-        // 物理を元に戻す（残った速度が乗らないよう再度ゼロにしてから解除）
+        // 物理を元に戻す
         if (targetRb != null)
         {
             targetRb.isKinematic = false;

@@ -39,7 +39,7 @@ public class CharSelectController : MonoBehaviour
     [Tooltip("遷移先のシーン名")]
     public string nextSceneName = "GameScene";
 
-    // ▼ 追加：両者決定時に表示する画像と待機時間
+    // 両者決定時に表示する画像と待機時間
     [Tooltip("2人とも決定したときに表示する画像（ImageコンポーネントのついたUIオブジェクト）")]
     public GameObject readyImage;
 
@@ -72,7 +72,7 @@ public class CharSelectController : MonoBehaviour
         UpdateCursorPosition(p1Cursor, p1Index, 400f);
         UpdateCursorPosition(p2Cursor, p2Index, 200f);
 
-        // ▼ 追加：開始時は画像を非表示にしておく
+        // 開始時は画像を非表示
         if (readyImage != null) readyImage.SetActive(false);
 
         // 初期モデルの生成
@@ -242,7 +242,7 @@ public class CharSelectController : MonoBehaviour
 
     IEnumerator LoadGameSceneCoroutine()
     {
-        // ▼ 変更：画像を表示してから5秒待つ
+        // 画像を表示してから5秒待つ
         if (readyImage != null) readyImage.SetActive(true);
 
         yield return new WaitForSeconds(transitionDelay);

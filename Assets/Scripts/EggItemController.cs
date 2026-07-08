@@ -60,7 +60,7 @@ public class EggItemController : MonoBehaviour
 
     void OnCollisionEnter(Collision collision)
     {
-        // 木の上に乗ったときの処理（爆弾と同じ挙動）
+        // 木の上に乗ったときの処理
         if (collision.gameObject.CompareTag("Tree"))
         {
             if (collision.contacts.Length > 0 && collision.contacts[0].normal.y > 0.5f)
@@ -75,7 +75,6 @@ public class EggItemController : MonoBehaviour
             return;
         }
 
-        // 投げられていない卵は反応しない
         if (!isThrown) return;
 
         // Playerに当たった場合の処理
@@ -83,7 +82,6 @@ public class EggItemController : MonoBehaviour
         {
             PlayerController hitPlayer = collision.gameObject.GetComponentInParent<PlayerController>();
 
-            // 投げた本人には当たらない
             if (hitPlayer != null && hitPlayer.playerId != throwerId)
             {
                 Crack(hitPlayer);
@@ -91,14 +89,14 @@ public class EggItemController : MonoBehaviour
             return;
         }
 
-        // 地面などに当たった場合はそのまま割れて消える（ヒヨコは出ない）
+        // 地面などに当たった場合はそのまま割れて消える
         if (collision.gameObject.CompareTag("Ground") || collision.gameObject.CompareTag("Untagged"))
         {
             Crack(null);
         }
     }
 
-    // 卵が割れる処理。hitPlayerがnullでなければヒヨコを出す
+    // 卵が割れる処理
     void Crack(PlayerController hitPlayer)
     {
         // 見た目を消す
@@ -111,7 +109,7 @@ public class EggItemController : MonoBehaviour
         Collider col = GetComponent<Collider>();
         if (col != null) col.enabled = false;
 
-        // SE再生（2Dサウンド）
+        // SE再生
         if (crackSE != null)
         {
             GameObject audioObj = new GameObject("EggCrackAudioTemp");
@@ -135,7 +133,6 @@ public class EggItemController : MonoBehaviour
             // ヒヨコPrefabを当たったプレイヤーの位置に生成
             if (hiyokoPrefab != null)
             {
-                // プレイヤーの向きにX軸270度の回転を加える
                 Quaternion hiyokoRotation = hitPlayer.transform.rotation * Quaternion.Euler(270f, 0f, 0f);
 
                 GameObject hiyoko = Instantiate(
@@ -151,14 +148,14 @@ public class EggItemController : MonoBehaviour
                 Debug.LogWarning("hiyokoPrefab が設定されていません。Inspectorを確認してください。");
             }
 
-            // プレイヤーをフリーズさせる（freezeDurationが0より大きい場合のみ）
+            // プレイヤーをフリーズさせる
             if (freezeDuration > 0f)
             {
                 hitPlayer.StartCoroutine(FreezePlayerRoutine(hitPlayer, freezeDuration));
             }
         }
 
-        // プールに返却、なければ削除
+        // プールに返却
         if (generator != null) generator.ReleaseObject(gameObject);
         else Destroy(gameObject);
     }

@@ -24,10 +24,10 @@ public class ResultDisplay : MonoBehaviour
     public Transform loserModelPosition;
 
     [Tooltip("勝者が再生するアニメーションのトリガー名")]
-    public string winAnimTriggerName = "Win"; // アニメーターのトリガー名に合わせて変更してください
+    public string winAnimTriggerName = "Win";
 
     [Tooltip("敗者が再生するアニメーションのトリガー名")]
-    public string loseAnimTriggerName = "Lose"; // アニメーターのトリガー名に合わせて変更してください
+    public string loseAnimTriggerName = "Lose";
 
     void Start()
     {
@@ -41,7 +41,6 @@ public class ResultDisplay : MonoBehaviour
     // 勝敗に応じて対応する画像だけを表示するメソッド
     void ShowResultImage()
     {
-        // まず全部非表示にする
         if (p1WinImage != null) p1WinImage.SetActive(false);
         if (p2WinImage != null) p2WinImage.SetActive(false);
         if (drawImage != null) drawImage.SetActive(false);
@@ -86,21 +85,20 @@ public class ResultDisplay : MonoBehaviour
             SpawnModel(CharacterSettings.P1SelectedID, loserModelPosition, loseAnimTriggerName);
         }
         // 引き分けの場合はモデルを生成しない
-        // (引き分けでも両者を表示したい場合はここに処理を追加してください)
+        // 修正の余地アリ
     }
 
-    // 指定したキャラクターを指定位置に生成し、指定アニメーションを再生する共通メソッド
+    // 指定したキャラクターを指定位置に生成し、指定アニメーションを再生するメソッド
     void SpawnModel(int prefabIndex, Transform spawnPosition, string animTriggerName)
     {
         // インデックスや表示位置が不正な場合は処理を抜ける
         if (prefabIndex < 0 || prefabIndex >= characterPrefabs.Length || spawnPosition == null)
             return;
 
-        // Y軸に180度回転を加える
         Quaternion spawnRotation = spawnPosition.rotation * Quaternion.Euler(0, 180f, 0);
         GameObject model = Instantiate(characterPrefabs[prefabIndex], spawnPosition.position, spawnRotation);
 
-        // 操作や物理演算が暴発しないように無効化する
+        // 操作や物理演算が暴発しないように無効化
         PlayerController pc = model.GetComponent<PlayerController>();
         if (pc != null) pc.enabled = false;
 

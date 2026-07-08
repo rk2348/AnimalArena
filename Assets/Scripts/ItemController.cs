@@ -29,8 +29,7 @@ public class ItemController : MonoBehaviour
         }
         isThrown = false;
         throwerId = 0;
-        delta = 0f;
-        // Rigidbody         
+        delta = 0f;       
         if (rb != null)
         {
             rb.isKinematic = false;
@@ -43,8 +42,7 @@ public class ItemController : MonoBehaviour
     void OnCollisionEnter(Collision collision)
     {
         Debug.Log($" : {collision.gameObject.name} / Tag: {collision.gameObject.tag}");
-
-        // ---  TreeTag  ---         
+      
         if (collision.gameObject.CompareTag("Tree"))
         {
             // 上面に当たったかどうかの判定
@@ -66,15 +64,11 @@ public class ItemController : MonoBehaviour
         {
             PlayerController hitPlayer = collision.gameObject.GetComponent<PlayerController>();
             if (hitPlayer != null && hitPlayer.playerId != throwerId)
-            {
-                //  Prefab Material                 
+            {             
                 if (hitPrefab != null)
-                {
-                    //  x, z -0.99                     
-                    Vector3 spawnPos = new Vector3(collision.contacts[0].point.x, -0.99f, collision.contacts[0].point.z);
-                    // X                     
-                    GameObject effect = Instantiate(hitPrefab, spawnPos, Quaternion.Euler(270f, 0f, 0f));
-                    // Renderer Material                     
+                {                   
+                    Vector3 spawnPos = new Vector3(collision.contacts[0].point.x, -0.99f, collision.contacts[0].point.z);                    
+                    GameObject effect = Instantiate(hitPrefab, spawnPos, Quaternion.Euler(270f, 0f, 0f));                    
                     Renderer renderer = effect.GetComponent<Renderer>();
                     if (renderer != null && hitMaterial != null)
                     {
