@@ -1,5 +1,5 @@
 using UnityEngine;
-using UnityEngine.UI;
+using TMPro;
 using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
@@ -11,16 +11,17 @@ public class GameManager : MonoBehaviour
     public int p2Score = 0;
 
     [Header("UI設定")]
-    public Text p1ScoreText; // Player1 Text     
-    public Text p2ScoreText; // Player2 Text     
+    public TextMeshProUGUI p1ScoreText; // Player1 Text
+    public TextMeshProUGUI p2ScoreText; // Player2 Text
 
-    [Header("SE設定")] // 追加
+    [Header("SE設定")]
     [Tooltip("得点が増えたときに鳴らすSE")]
     public AudioClip scoreUpSE;
     private AudioSource audioSource;
 
     public static string winnerText = "";
-    // 勝者のID (0: 引き分け, 1:1P, 2:2P)     
+
+    // 勝者のID (0: 引き分け, 1:1P, 2:2P)
     public static int winnerID = 0;
 
     void Awake()
@@ -30,7 +31,7 @@ public class GameManager : MonoBehaviour
             instance = this;
         }
 
-        // 追加: AudioSourceコンポーネントを取得、なければ追加する
+        // AudioSourceコンポーネントを取得、なければ追加する
         audioSource = gameObject.GetComponent<AudioSource>();
         if (audioSource == null)
         {
@@ -56,7 +57,7 @@ public class GameManager : MonoBehaviour
 
         UpdateScoreUI();
 
-        // 追加: スコアが増加したときにSEを再生する
+        // スコアが増加したときにSEを再生する
         if (scoreUpSE != null && audioSource != null)
         {
             audioSource.PlayOneShot(scoreUpSE);
@@ -80,18 +81,19 @@ public class GameManager : MonoBehaviour
         if (p1Score > p2Score)
         {
             winnerText = "1P Win!";
-            winnerID = 1; // 1P         
+            winnerID = 1; // 1P
         }
         else if (p2Score > p1Score)
         {
             winnerText = "2P Win!";
-            winnerID = 2; // 2P         
+            winnerID = 2; // 2P
         }
         else
         {
             winnerText = "Draw";
-            winnerID = 0; // 引き分け         
+            winnerID = 0; // 引き分け
         }
+
         SceneManager.LoadScene("Results");
     }
 }

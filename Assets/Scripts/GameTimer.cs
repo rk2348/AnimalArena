@@ -1,16 +1,17 @@
 using UnityEngine;
-using UnityEngine.UI;
+using TMPro;
 using System.Collections;
 
 public class GameTimer : MonoBehaviour
 {
     [Header("UI設定")]
-    [Tooltip("残り時間を表示するTextコンポーネント")]
-    public Text timerText;
+    [Tooltip("残り時間を表示するTextMeshProコンポーネント")]
+    public TextMeshProUGUI timerText;
 
     [Header("ゲーム設定")]
     [Tooltip("ゲームの制限時間（秒）")]
     public float gameTime = 60f;
+
     [Tooltip("ゲーム開始前の待機時間（PlayerSpawnerのwaitTimeと合わせる）")]
     public float startDelay = 3f;
 
@@ -18,7 +19,7 @@ public class GameTimer : MonoBehaviour
     {
         if (timerText == null)
         {
-            Debug.LogError("GameTimerにTextが設定されていません！");
+            Debug.LogError("GameTimerにTextMeshProが設定されていません！");
             return;
         }
 
