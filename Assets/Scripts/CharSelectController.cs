@@ -5,89 +5,140 @@ using System.Collections;
 
 public class CharSelectController : MonoBehaviour
 {
-    [Header("キャラクター設定")]
-    [Tooltip("選択できるキャラクターの総数")]
+    [Header("UI Settings")]
+    [Tooltip("キャラクターの数")]
     public int characterCount = 4;
 
-    [Header("UIカーソルの設定")]
-    [Tooltip("Player1用のカーソル画像(RectTransform)")]
+    [Tooltip("Player1 (RectTransform)")]
     public RectTransform p1Cursor;
-    [Tooltip("Player2用のカーソル画像(RectTransform)")]
+
+    [Tooltip("Player2 (RectTransform)")]
     public RectTransform p2Cursor;
 
-    [Tooltip("カーソルが移動できるX座標のリスト")]
+    [Tooltip("各キャラクターのX座標")]
     public float[] xPositions = new float[] { -600f, -200f, 200f, 600f };
 
-    [Header("シーン遷移")]
-    [Tooltip("次に読み込むゲーム本編のシーン名")]
+    [Header("3D Model Settings")]
+    [Tooltip("キャラクターのPrefab配列（PlayerSpawnerと同じものをセット）")]
+    public GameObject[] characterPrefabs;
+
+    [Tooltip("Player1のモデルを表示する位置（Transform）")]
+    public Transform p1ModelPosition;
+    [Tooltip("Player2のモデルを表示する位置（Transform）")]
+    public Transform p2ModelPosition;
+
+    [Tooltip("選択中の回転速度")]
+    public float rotationSpeed = 150f;
+    [Tooltip("決定時に再生するアニメーションのTrigger名")]
+    public string poseTriggerName = "Selected";
+    
+    [Tooltip("セレクト画面用のアニメーターコントローラー（ここでアタッチします）")]
+    public RuntimeAnimatorController selectAnimatorController;
+
+    [Header("Scene Transition")]
+    [Tooltip("遷移先のシーン名")]
     public string nextSceneName = "GameScene";
 
-    // 現在選択しているID
+    // 現在選択しているインデックス
     private int p1Index = 0;
     private int p2Index = 1;
 
-    // それぞれが決定したかどうかのフラグ
+    // 準備完了フラグ
     private bool p1Ready = false;
     private bool p2Ready = false;
 
-    // 画像の色を変えるためのImageコンポーネント
+    // カーソルのImageコンポーネント
     private Image p1Image;
     private Image p2Image;
 
+    // 生成されたモデルの参照
+    private GameObject p1CurrentModel;
+    private GameObject p2CurrentModel;
+
     void Start()
     {
-        // インスペクターで設定したカーソルからImageコンポーネントを取得
         if (p1Cursor != null) p1Image = p1Cursor.GetComponent<Image>();
         if (p2Cursor != null) p2Image = p2Cursor.GetComponent<Image>();
 
-        // 配列の長さに合わせてキャラクター総数を自動設定（安全対策）
         characterCount = xPositions.Length;
 
-        // 初期位置の更新
-        UpdateCursorPosition(p1Cursor, p1Index, -250f);
-        UpdateCursorPosition(p2Cursor, p2Index, -400f);
+        UpdateCursorPosition(p1Cursor, p1Index, 400f);
+        UpdateCursorPosition(p2Cursor, p2Index, 200f);
+
+        // 初期モデルの生成
+        SpawnModel(1, p1Index);
+        SpawnModel(2, p2Index);
     }
 
     void Update()
     {
-        // Player1の操作
+        // 選択中キャラクターの回転処理
+        RotateModel(p1CurrentModel, p1Ready);
+        RotateModel(p2CurrentModel, p2Ready);
+
+        // Player1
         if (!p1Ready)
         {
-            // A/Dキーで移動
-            if (Input.GetKeyDown(KeyCode.D)) MoveCursor(ref p1Index, 1);
-            if (Input.GetKeyDown(KeyCode.A)) MoveCursor(ref p1Index, -1);
+            if (Input.GetKeyDown(KeyCode.D)) ChangeCharacter(1, 1);
+            if (Input.GetKeyDown(KeyCode.A)) ChangeCharacter(1, -1);
 
-            // スペースキーで決定
             if (Input.GetKeyDown(KeyCode.Space))
             {
                 p1Ready = true;
-                if (p1Image != null) p1Image.color = Color.red; // カーソルを赤色にする
-                CheckBothReady(); // 2人とも準備完了かチェック
+                if (p1Image != null) p1Image.color = Color.red;
+
+                // ▼ ここを追加：回転をストップし、真正面(Y軸180度)に向かせる
+                if (p1CurrentModel != null)
+                {
+                    p1CurrentModel.transform.rotation = Quaternion.Euler(0, 180f, 0);
+                }
+
+                PlayPose(p1CurrentModel);
+                CheckBothReady();
             }
         }
 
-        // Player2の操作
+        // Player2
         if (!p2Ready)
         {
-            // 左右矢印キーで移動
-            if (Input.GetKeyDown(KeyCode.RightArrow)) MoveCursor(ref p2Index, 1);
-            if (Input.GetKeyDown(KeyCode.LeftArrow)) MoveCursor(ref p2Index, -1);
+            if (Input.GetKeyDown(KeyCode.RightArrow)) ChangeCharacter(2, 1);
+            if (Input.GetKeyDown(KeyCode.LeftArrow)) ChangeCharacter(2, -1);
 
-            // エンターキーで決定
             if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
             {
                 p2Ready = true;
-                if (p2Image != null) p2Image.color = Color.red; // カーソルを赤色にする
-                CheckBothReady(); // 2人とも準備完了かチェック
+                if (p2Image != null) p2Image.color = Color.red;
+
+                // ▼ ここを追加：回転をストップし、真正面(Y軸180度)に向かせる
+                if (p2CurrentModel != null)
+                {
+                    p2CurrentModel.transform.rotation = Quaternion.Euler(0, 180f, 0);
+                }
+
+                PlayPose(p2CurrentModel);
+                CheckBothReady();
             }
         }
 
-        // カーソル位置の更新
         if (!p1Ready) UpdateCursorPosition(p1Cursor, p1Index, -250f);
         if (!p2Ready) UpdateCursorPosition(p2Cursor, p2Index, -400f);
     }
 
-    // カーソルを移動させる処理
+    // キャラクターの変更とモデルの再生成を行うメソッド
+    void ChangeCharacter(int playerId, int direction)
+    {
+        if (playerId == 1)
+        {
+            MoveCursor(ref p1Index, direction);
+            SpawnModel(1, p1Index);
+        }
+        else
+        {
+            MoveCursor(ref p2Index, direction);
+            SpawnModel(2, p2Index);
+        }
+    }
+
     void MoveCursor(ref int index, int direction)
     {
         index += direction;
@@ -95,37 +146,105 @@ public class CharSelectController : MonoBehaviour
         else if (index >= characterCount) index = 0;
     }
 
-    // カーソルのUI座標を更新する処理
+    // Prefabを指定位置に生成するメソッド
+    void SpawnModel(int playerId, int index)
+    {
+        if (characterPrefabs == null || index >= characterPrefabs.Length) return;
+
+        if (playerId == 1)
+        {
+            // 古いモデルがあれば削除
+            if (p1CurrentModel != null) Destroy(p1CurrentModel);
+
+            // 新しいモデルを生成してセットアップ
+            if (p1ModelPosition != null)
+            {
+                p1CurrentModel = Instantiate(characterPrefabs[index], p1ModelPosition.position, p1ModelPosition.rotation);
+                SetupSpawnedModel(p1CurrentModel);
+            }
+        }
+        else if (playerId == 2)
+        {
+            if (p2CurrentModel != null) Destroy(p2CurrentModel);
+
+            if (p2ModelPosition != null)
+            {
+                p2CurrentModel = Instantiate(characterPrefabs[index], p2ModelPosition.position, p2ModelPosition.rotation);
+                SetupSpawnedModel(p2CurrentModel);
+            }
+        }
+    }
+
+    // 生成したモデルのY軸180度回転、アニメーションのアタッチ、不要コンポーネントの無効化を行うメソッド
+    void SetupSpawnedModel(GameObject model)
+    {
+        // 1. Y座標（Y軸）を180度回転させて表示
+        model.transform.rotation = Quaternion.Euler(0, 180f, 0);
+
+        // 2. アニメーションをアタッチ (Animator Controllerの割り当て)
+        Animator anim = model.GetComponentInChildren<Animator>();
+        if (anim == null)
+        {
+            anim = model.AddComponent<Animator>();
+        }
+        
+        if (selectAnimatorController != null)
+        {
+            // 待機やポーズのステートが設定されたコントローラーをアタッチ
+            anim.runtimeAnimatorController = selectAnimatorController;
+        }
+
+        // 3. セレクト画面で不要なゲームプレイ用コンポーネントを無効化
+        PlayerController pc = model.GetComponent<PlayerController>();
+        if (pc != null) pc.enabled = false;
+
+        Rigidbody rb = model.GetComponent<Rigidbody>();
+        if (rb != null) rb.isKinematic = true;
+    }
+
     void UpdateCursorPosition(RectTransform cursor, int index, float yOffset)
     {
         if (cursor != null && index >= 0 && index < xPositions.Length)
         {
-            // 配列からX座標を取得して設定
             cursor.anchoredPosition = new Vector2(xPositions[index], yOffset);
         }
     }
 
-    // 両方のプレイヤーが決定したか確認する処理
+    void RotateModel(GameObject model, bool isReady)
+    {
+        if (!isReady && model != null)
+        {
+            model.transform.Rotate(Vector3.up * rotationSpeed * Time.deltaTime);
+        }
+    }
+
+    void PlayPose(GameObject model)
+    {
+        if (model != null)
+        {
+            Animator anim = model.GetComponentInChildren<Animator>();
+            if (anim != null)
+            {
+                anim.SetTrigger(poseTriggerName);
+            }
+        }
+    }
+
     void CheckBothReady()
     {
         if (p1Ready && p2Ready)
         {
-            // 2人とも決定したら、少し待ってからシーンを読み込む
             StartCoroutine(LoadGameSceneCoroutine());
         }
     }
 
-    // シーン遷移の待機処理
     IEnumerator LoadGameSceneCoroutine()
     {
-        // 色が変わったのを確認できるように待つ
         yield return new WaitForSeconds(0.5f);
 
-        // 選んだIDを静的クラスに保存
         CharacterSettings.P1SelectedID = p1Index;
         CharacterSettings.P2SelectedID = p2Index;
 
-        // ゲームシーンをロード
         SceneManager.LoadScene(nextSceneName);
     }
 }
