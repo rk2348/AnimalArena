@@ -44,7 +44,7 @@ public class TransformItemController : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Tree"))
         {
-            // 上面に当たったかどうかの判定
+            // ???????????????????????
             if (collision.contacts.Length > 0 && collision.contacts[0].normal.y > 0.5f)
             {
                 if (rb != null)
@@ -104,10 +104,20 @@ public class TransformItemController : MonoBehaviour
     {
         if (targetPlayer.transform.Find("TransformedDummy") != null) yield break;
 
-        // 1.          
+        // 1. 操作を無効化し、物理を完全に固定する
         targetPlayer.enabled = false;
         Rigidbody targetRb = targetPlayer.GetComponent<Rigidbody>();
-        if (targetRb != null) targetRb.linearVelocity = Vector3.zero;
+        if (targetRb != null)
+        {
+            targetRb.linearVelocity = Vector3.zero;
+            targetRb.angularVelocity = Vector3.zero;
+            // isKinematic = true で外力・衝突による移動をすべて無効化（位置を完全固定）
+            targetRb.isKinematic = true;
+        }
+
+        // 走りアニメーションを停止する
+        Animator targetAnim = targetPlayer.GetComponentInChildren<Animator>();
+        if (targetAnim != null) targetAnim.SetBool("isRunning", false);
 
         // 2.  iRenderer         
         Renderer[] originalRenderers = targetPlayer.GetComponentsInChildren<Renderer>();
@@ -133,6 +143,14 @@ public class TransformItemController : MonoBehaviour
         foreach (Renderer r in originalRenderers)
         {
             if (r != null) r.enabled = true;
+        }
+
+        // 物理を元に戻す（残った速度が乗らないよう再度ゼロにしてから解除）
+        if (targetRb != null)
+        {
+            targetRb.isKinematic = false;
+            targetRb.linearVelocity = Vector3.zero;
+            targetRb.angularVelocity = Vector3.zero;
         }
 
         if (targetPlayer != null) targetPlayer.enabled = true;

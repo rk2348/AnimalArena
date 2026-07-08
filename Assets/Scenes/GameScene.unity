@@ -1657,7 +1657,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameTimer
   timerText: {fileID: 1494850877}
-  gameTime: 10
+  gameTime: 60
   startDelay: 3
 --- !u!1 &709113912
 GameObject:
@@ -3519,6 +3519,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Generator
   obj:
+  - {fileID: 4285124347250298876, guid: 772f6eddbd96f214dbb9105a24d1ba77, type: 3}
+  - {fileID: 2992732475855236363, guid: a3dd4882af55a7a45a26960edee6f777, type: 3}
+  - {fileID: 4451172521475350694, guid: 00f9aec95fc3e3441b05b1d27906763a, type: 3}
+  - {fileID: 1232152260046512734, guid: 2385c685e92581845a01da6d642e5e25, type: 3}
+  - {fileID: 3720680382025398742, guid: 58b5a4dbdfbdc8e41ba1a1a0fc2372a9, type: 3}
+  - {fileID: 1232275187199985444, guid: 8631b55c6fd34a24dba7b695a653b295, type: 3}
   - {fileID: 4634735487258779839, guid: 41248c73c5dcde14e873b1de81185075, type: 3}
 --- !u!4 &1800069942
 Transform:
@@ -3893,8 +3899,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 479.9375}
-  m_SizeDelta: {x: 0, y: -959.88}
+  m_AnchoredPosition: {x: 0, y: 450}
+  m_SizeDelta: {x: 0, y: -900}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2139391803
 MonoBehaviour:
@@ -3909,7 +3915,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.39215687}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.7058824}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
