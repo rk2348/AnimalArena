@@ -59,14 +59,19 @@ public class Generator : MonoBehaviour
 
     GameObject CreatePooledItem(int index)
     {
-        // 指定されたインデックスのプレハブを生成
         GameObject item = Instantiate(obj[index]);
 
+        // 通常のアイテム用
         ItemController controller = item.GetComponent<ItemController>();
-        if (controller != null)
-        {
-            controller.generator = this;
-        }
+        if (controller != null) controller.generator = this;
+
+        // ボムアイテム用を追加
+        BombItemController bombController = item.GetComponent<BombItemController>();
+        if (bombController != null) bombController.generator = this;
+
+        // 変身アイテム用を追加
+        TransformItemController transformController = item.GetComponent<TransformItemController>();
+        if (transformController != null) transformController.generator = this;
 
         return item;
     }

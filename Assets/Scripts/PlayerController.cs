@@ -230,7 +230,7 @@ public class PlayerController : MonoBehaviour
         Collider itemCol = carriedItem.GetComponent<Collider>();
         if (itemCol != null) itemCol.enabled = true;
 
-        // --- 元のアイテムへの処理 ---[cite: 1]
+        // ---  既存の判定 ---
         ItemController itemCtrl = carriedItem.GetComponent<ItemController>();
         if (itemCtrl != null)
         {
@@ -238,12 +238,20 @@ public class PlayerController : MonoBehaviour
             itemCtrl.throwerId = this.playerId;
         }
 
-        // --- 追加：新しいアイテムへの処理 ---
+        // ---  既存の判定 ---
         TransformItemController transformItemCtrl = carriedItem.GetComponent<TransformItemController>();
         if (transformItemCtrl != null)
         {
             transformItemCtrl.isThrown = true;
             transformItemCtrl.throwerId = this.playerId;
+        }
+
+        // ボムアイテム用の判定
+        BombItemController bombItemCtrl = carriedItem.GetComponent<BombItemController>();
+        if (bombItemCtrl != null)
+        {
+            bombItemCtrl.isThrown = true;
+            bombItemCtrl.throwerId = this.playerId;
         }
 
         carriedItem = null;

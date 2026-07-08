@@ -9,6 +9,18 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: a808faf50233adc4ab6c10d91d0432ba, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a808faf50233adc4ab6c10d91d0432ba, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a808faf50233adc4ab6c10d91d0432ba, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a808faf50233adc4ab6c10d91d0432ba, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
@@ -22,23 +34,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a808faf50233adc4ab6c10d91d0432ba, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: -0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a808faf50233adc4ab6c10d91d0432ba, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: 0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a808faf50233adc4ab6c10d91d0432ba, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a808faf50233adc4ab6c10d91d0432ba, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a808faf50233adc4ab6c10d91d0432ba, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
+      value: 270
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a808faf50233adc4ab6c10d91d0432ba, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
@@ -144,7 +156,8 @@ MonoBehaviour:
   explosionRadius: 5
   freezeDuration: 3
   bombScore: 30
-  explosionEffect: {fileID: 0}
+  explosionSpherePrefab: {fileID: 7529575750712128702, guid: 7bde985060d8bbf4ab9dd468e95db56a, type: 3}
+  sphereExpansionSpeed: 5
   explosionSE: {fileID: 8300000, guid: 42df3f8a3726bc944a988abb11c972ed, type: 3}
   generator: {fileID: 0}
   isThrown: 0
