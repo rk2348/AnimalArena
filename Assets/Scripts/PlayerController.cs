@@ -219,25 +219,31 @@ public class PlayerController : MonoBehaviour
     void ThrowItem()
     {
         if (carriedItem == null) return;
-
         Rigidbody itemRb = carriedItem.GetComponent<Rigidbody>();
         if (itemRb != null)
         {
             itemRb.isKinematic = false;
             itemRb.linearVelocity = Vector3.zero;
-
             Vector3 throwDirection = (transform.forward * throwForce) + (Vector3.up * throwUpForce);
             itemRb.AddForce(throwDirection, ForceMode.Impulse);
         }
-
         Collider itemCol = carriedItem.GetComponent<Collider>();
         if (itemCol != null) itemCol.enabled = true;
 
+        // --- 元のアイテムへの処理 ---[cite: 1]
         ItemController itemCtrl = carriedItem.GetComponent<ItemController>();
         if (itemCtrl != null)
         {
             itemCtrl.isThrown = true;
             itemCtrl.throwerId = this.playerId;
+        }
+
+        // --- 追加：新しいアイテムへの処理 ---
+        TransformItemController transformItemCtrl = carriedItem.GetComponent<TransformItemController>();
+        if (transformItemCtrl != null)
+        {
+            transformItemCtrl.isThrown = true;
+            transformItemCtrl.throwerId = this.playerId;
         }
 
         carriedItem = null;
