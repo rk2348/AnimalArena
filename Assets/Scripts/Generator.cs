@@ -1,8 +1,6 @@
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Pool;
-using UnityEngine.UIElements;
 
 public class Generator : MonoBehaviour
 {
@@ -68,6 +66,10 @@ public class Generator : MonoBehaviour
         TransformItemController transformController = item.GetComponent<TransformItemController>();
         if (transformController != null) transformController.generator = this;
 
+        // ▼ 追加：卵のgeneratorをセット
+        EggItemController eggController = item.GetComponent<EggItemController>();
+        if (eggController != null) eggController.generator = this;
+
         return item;
     }
 
@@ -112,6 +114,10 @@ public class Generator : MonoBehaviour
         TransformItemController transformController = item.GetComponent<TransformItemController>();
         if (transformController != null) transformController.initialPosition = spawnPosition;
 
+        // 卵の初期位置をセット
+        EggItemController eggController = item.GetComponent<EggItemController>();
+        if (eggController != null) eggController.initialPosition = spawnPosition;
+
         return item;
     }
 
@@ -127,6 +133,10 @@ public class Generator : MonoBehaviour
 
         TransformItemController transformController = obj.GetComponent<TransformItemController>();
         if (transformController != null) respawnPosition = transformController.initialPosition;
+
+        // 卵の初期位置を取得
+        EggItemController eggController = obj.GetComponent<EggItemController>();
+        if (eggController != null) respawnPosition = eggController.initialPosition;
 
         if (poolDictionary.TryGetValue(obj, out ObjectPool<GameObject> correctPool))
         {
