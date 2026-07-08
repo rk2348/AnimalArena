@@ -195,8 +195,8 @@ MonoBehaviour:
   playerId: 1
   moveSpeed: 5
   rotateSpeed: 10
-  player1MinZ: -9.5
-  player2MaxZ: 9.5
+  player1MinZ: -8
+  player2MaxZ: 8
   minX: -2.15
   maxX: 2.15
   holdPosition: {fileID: 8927275297680198557}

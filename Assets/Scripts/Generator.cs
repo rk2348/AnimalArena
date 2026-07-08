@@ -17,18 +17,18 @@ public class Generator : MonoBehaviour
     // éwíËÇ≥ÇÍÇΩ12å¬ÇÃç¿ïWÇÃîzóÒ
     private Vector3[] targetPositions = new Vector3[]
     {
-        new Vector3(3.9f, 1f, -9f),
-        new Vector3(3.9f, 1f, -6f),
-        new Vector3(3.9f, 1f, -3f),
-        new Vector3(3.9f, 1f, 3f),
-        new Vector3(3.9f, 0.8f, 6f),
-        new Vector3(3.9f, 0.8f, 9f),
-        new Vector3(-4f, 0.6f, -9f),
-        new Vector3(-4f, 0.6f, -6f),
-        new Vector3(-4f, 0.6f, -3f),
-        new Vector3(-4f, 0.6f, 3f),
-        new Vector3(-4f, 0.6f, 6f),
-        new Vector3(-4f, 0.6f, 9f)
+        new Vector3(4f, 1f, -2f),
+        new Vector3(4f, 1f, -4f),
+        new Vector3(4f, 1f, -6f),
+        new Vector3(4f, 1f, 2f),
+        new Vector3(4f, 1f, 4f),
+        new Vector3(4f, 1f, 6f),
+        new Vector3(-4f, 1f, -2f),
+        new Vector3(-4f, 1f, -4f),
+        new Vector3(-4f, 1f, -6f),
+        new Vector3(-4f, 1f, 2f),
+        new Vector3(-4f, 1f, 4f),
+        new Vector3(-4f, 1f, 6f)
     };
 
     void Start()

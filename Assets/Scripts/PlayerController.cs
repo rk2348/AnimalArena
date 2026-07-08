@@ -13,9 +13,9 @@ public class PlayerController : MonoBehaviour
 
     [Header("移動範囲の制限")]
     [Tooltip("Player1のZ軸の最小値（手前の壁）")]
-    public float player1MinZ = -9.5f;
+    public float player1MinZ = -8f;
     [Tooltip("Player2のZ軸の最大値（奥の壁）")]
-    public float player2MaxZ = 9.5f;
+    public float player2MaxZ = 8f;
     [Tooltip("X軸の最小値（左の壁）")]
     public float minX = -2.15f;
     [Tooltip("X軸の最大値（右の壁）")]
