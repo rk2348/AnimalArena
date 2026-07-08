@@ -20,16 +20,22 @@ public class ResultDisplay : MonoBehaviour
     [Tooltip("勝者モデルを表示する位置 (Transform)")]
     public Transform winnerModelPosition;
 
-    [Tooltip("再生するアニメーションのトリガー名")]
+    [Tooltip("敗者モデルを表示する位置 (Transform)")]
+    public Transform loserModelPosition;
+
+    [Tooltip("勝者が再生するアニメーションのトリガー名")]
     public string winAnimTriggerName = "Win"; // アニメーターのトリガー名に合わせて変更してください
+
+    [Tooltip("敗者が再生するアニメーションのトリガー名")]
+    public string loseAnimTriggerName = "Lose"; // アニメーターのトリガー名に合わせて変更してください
 
     void Start()
     {
         // 結果に応じた画像の表示
         ShowResultImage();
 
-        // 勝者モデルの生成とアニメーション再生
-        SpawnWinnerModel();
+        // 勝者・敗者モデルの生成とアニメーション再生
+        SpawnResultModels();
     }
 
     // 勝敗に応じて対応する画像だけを表示するメソッド
@@ -58,45 +64,54 @@ public class ResultDisplay : MonoBehaviour
         }
     }
 
-    void SpawnWinnerModel()
+    // 勝者と敗者のモデルを両方生成するメソッド
+    void SpawnResultModels()
     {
-        // プレハブ配列や表示位置が未設定の場合は処理を抜ける
-        if (characterPrefabs == null || characterPrefabs.Length == 0 || winnerModelPosition == null)
+        // プレハブ配列が未設定の場合は処理を抜ける
+        if (characterPrefabs == null || characterPrefabs.Length == 0)
             return;
 
         int winnerID = GameManager.winnerID;
-        int prefabIndex = -1;
 
-        // 勝者に応じて表示するキャラクターIDを決定する
         if (winnerID == 1)
         {
-            prefabIndex = CharacterSettings.P1SelectedID;
+            // Player1が勝者、Player2が敗者
+            SpawnModel(CharacterSettings.P1SelectedID, winnerModelPosition, winAnimTriggerName);
+            SpawnModel(CharacterSettings.P2SelectedID, loserModelPosition, loseAnimTriggerName);
         }
         else if (winnerID == 2)
         {
-            prefabIndex = CharacterSettings.P2SelectedID;
+            // Player2が勝者、Player1が敗者
+            SpawnModel(CharacterSettings.P2SelectedID, winnerModelPosition, winAnimTriggerName);
+            SpawnModel(CharacterSettings.P1SelectedID, loserModelPosition, loseAnimTriggerName);
         }
+        // 引き分けの場合はモデルを生成しない
+        // (引き分けでも両者を表示したい場合はここに処理を追加してください)
+    }
 
-        // 引き分け以外の処理 (モデルを生成)
-        if (prefabIndex >= 0 && prefabIndex < characterPrefabs.Length)
+    // 指定したキャラクターを指定位置に生成し、指定アニメーションを再生する共通メソッド
+    void SpawnModel(int prefabIndex, Transform spawnPosition, string animTriggerName)
+    {
+        // インデックスや表示位置が不正な場合は処理を抜ける
+        if (prefabIndex < 0 || prefabIndex >= characterPrefabs.Length || spawnPosition == null)
+            return;
+
+        // Y軸に180度回転を加える
+        Quaternion spawnRotation = spawnPosition.rotation * Quaternion.Euler(0, 180f, 0);
+        GameObject model = Instantiate(characterPrefabs[prefabIndex], spawnPosition.position, spawnRotation);
+
+        // 操作や物理演算が暴発しないように無効化する
+        PlayerController pc = model.GetComponent<PlayerController>();
+        if (pc != null) pc.enabled = false;
+
+        Rigidbody rb = model.GetComponent<Rigidbody>();
+        if (rb != null) rb.isKinematic = true;
+
+        // アニメーションを再生する
+        Animator anim = model.GetComponentInChildren<Animator>();
+        if (anim != null)
         {
-            // Y軸に180度回転を加える
-            Quaternion spawnRotation = winnerModelPosition.rotation * Quaternion.Euler(0, 180f, 0);
-            GameObject winnerModel = Instantiate(characterPrefabs[prefabIndex], winnerModelPosition.position, spawnRotation);
-
-            // 操作や物理演算が暴発しないように無効化する
-            PlayerController pc = winnerModel.GetComponent<PlayerController>();
-            if (pc != null) pc.enabled = false;
-
-            Rigidbody rb = winnerModel.GetComponent<Rigidbody>();
-            if (rb != null) rb.isKinematic = true;
-
-            // アニメーションを再生する
-            Animator anim = winnerModel.GetComponentInChildren<Animator>();
-            if (anim != null)
-            {
-                anim.SetTrigger(winAnimTriggerName);
-            }
+            anim.SetTrigger(animTriggerName);
         }
     }
 }

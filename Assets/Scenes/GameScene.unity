@@ -1657,7 +1657,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameTimer
   timerText: {fileID: 1494850877}
-  gameTime: 60
+  gameTime: 10
   startDelay: 3
 --- !u!1 &709113912
 GameObject:
