@@ -6,16 +6,21 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager instance;
 
-    [Header("スコア")]
+    [Header("スコア設定")]
     public int p1Score = 0;
     public int p2Score = 0;
 
-    [Header("UI")]
-    public Text p1ScoreText; // Player1 Text
-    public Text p2ScoreText; // Player2 Text
+    [Header("UI設定")]
+    public Text p1ScoreText; // Player1 Text     
+    public Text p2ScoreText; // Player2 Text     
+
+    [Header("SE設定")] // 追加
+    [Tooltip("得点が増えたときに鳴らすSE")]
+    public AudioClip scoreUpSE;
+    private AudioSource audioSource;
 
     public static string winnerText = "";
-    // 勝者のIDを保存する変数を追加 (0:引き分け, 1:1P, 2:2P)
+    // 勝者のID (0: 引き分け, 1:1P, 2:2P)     
     public static int winnerID = 0;
 
     void Awake()
@@ -23,6 +28,13 @@ public class GameManager : MonoBehaviour
         if (instance == null)
         {
             instance = this;
+        }
+
+        // 追加: AudioSourceコンポーネントを取得、なければ追加する
+        audioSource = gameObject.GetComponent<AudioSource>();
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
         }
     }
 
@@ -41,7 +53,14 @@ public class GameManager : MonoBehaviour
         {
             p2Score += score;
         }
+
         UpdateScoreUI();
+
+        // 追加: スコアが増加したときにSEを再生する
+        if (scoreUpSE != null && audioSource != null)
+        {
+            audioSource.PlayOneShot(scoreUpSE);
+        }
     }
 
     void UpdateScoreUI()
@@ -61,19 +80,18 @@ public class GameManager : MonoBehaviour
         if (p1Score > p2Score)
         {
             winnerText = "1P Win!";
-            winnerID = 1; // 1Pの勝利を記録
+            winnerID = 1; // 1P         
         }
         else if (p2Score > p1Score)
         {
             winnerText = "2P Win!";
-            winnerID = 2; // 2Pの勝利を記録
+            winnerID = 2; // 2P         
         }
         else
         {
             winnerText = "Draw";
-            winnerID = 0; // 引き分けを記録
+            winnerID = 0; // 引き分け         
         }
-
         SceneManager.LoadScene("Results");
     }
 }

@@ -2,18 +2,15 @@ using UnityEngine;
 
 public class ItemController : MonoBehaviour
 {
-    [Header("ヒット時の生成設定")]
-    [Tooltip("当たった時に生成するPrefab")]
+    [Header("Item Settings")]
+    [Tooltip(" Prefab")]
     public GameObject hitPrefab;
-    [Tooltip("生成するPrefabに適用するMaterial")]
+    [Tooltip(" Prefab Material")]
     public Material hitMaterial;
-
     [HideInInspector] public bool isThrown = false;
     [HideInInspector] public int throwerId = 0;
     [HideInInspector] public Vector3 initialPosition;
-
     public Generator generator;
-
     float delete = 15.0f;
     float delta = 0;
     Rigidbody rb;
@@ -25,23 +22,18 @@ public class ItemController : MonoBehaviour
 
     void OnEnable()
     {
-        // プレイヤーがアイテムを持ったまま再利用（プーリング）された時のために、コライダーをオンに戻す
         Collider col = GetComponent<Collider>();
         if (col != null)
         {
             col.enabled = true;
         }
-
         isThrown = false;
         throwerId = 0;
         delta = 0f;
-
-        // Rigidbodyの状態を完全にリセットする
+        // Rigidbody         
         if (rb != null)
         {
-            // 速度（linearVelocity）を操作する前に、必ず isKinematic を false に戻す！
             rb.isKinematic = false;
-
             rb.linearVelocity = Vector3.zero;
             rb.angularVelocity = Vector3.zero;
             rb.constraints = RigidbodyConstraints.None;
@@ -50,22 +42,22 @@ public class ItemController : MonoBehaviour
 
     void OnCollisionEnter(Collision collision)
     {
-        // 触れたものの「名前」と「タグ」をコンソールに表示する
-        Debug.Log($"アイテムが衝突しました！ 名前: {collision.gameObject.name} / Tag: {collision.gameObject.tag}");
+        Debug.Log($" : {collision.gameObject.name} / Tag: {collision.gameObject.tag}");
 
-        // --- 【追加】TreeTagに触れたら位置を固定する ---
+        // ---  TreeTag  ---         
         if (collision.gameObject.CompareTag("Tree"))
         {
-            if (rb != null)
+            // 上面に当たったかどうかの判定
+            if (collision.contacts.Length > 0 && collision.contacts[0].normal.y > 0.5f)
             {
-                // その場にピタッと止めるため、勢いをゼロにして物理演算をオフにする
-                rb.linearVelocity = Vector3.zero;
-                rb.angularVelocity = Vector3.zero;
-                rb.isKinematic = true;
+                if (rb != null)
+                {
+                    rb.angularVelocity = Vector3.zero;
+                    rb.isKinematic = true;
+                }
+                isThrown = false;
             }
-
-            isThrown = false; // 投げられた状態を解除
-            return; // これ以上、他の当たり判定処理（プレイヤーや地面の判定）を行わない
+            return;
         }
 
         if (!isThrown) return;
@@ -73,31 +65,26 @@ public class ItemController : MonoBehaviour
         if (collision.gameObject.CompareTag("Player"))
         {
             PlayerController hitPlayer = collision.gameObject.GetComponent<PlayerController>();
-
             if (hitPlayer != null && hitPlayer.playerId != throwerId)
             {
-                // ヒット時にPrefabを生成してMaterialを変更する処理
+                //  Prefab Material                 
                 if (hitPrefab != null)
                 {
-                    // 衝突地点のx, zを使用し、y座標を-0.99に固定
+                    //  x, z -0.99                     
                     Vector3 spawnPos = new Vector3(collision.contacts[0].point.x, -0.99f, collision.contacts[0].point.z);
-
-                    // X軸を270度回転させて生成
+                    // X                     
                     GameObject effect = Instantiate(hitPrefab, spawnPos, Quaternion.Euler(270f, 0f, 0f));
-
-                    // Rendererを取得してMaterialを変更
+                    // Renderer Material                     
                     Renderer renderer = effect.GetComponent<Renderer>();
                     if (renderer != null && hitMaterial != null)
                     {
                         renderer.material = hitMaterial;
                     }
                 }
-
                 if (GameManager.instance != null)
                 {
                     GameManager.instance.AddScore(hitPlayer.playerId, 10);
                 }
-
                 generator.ReleaseObject(gameObject);
             }
         }

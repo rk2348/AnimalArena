@@ -50,8 +50,10 @@ public class ResultDisplay : MonoBehaviour
         // 引き分け以外の処理 (モデルを生成)
         if (prefabIndex >= 0 && prefabIndex < characterPrefabs.Length)
         {
-            // モデルを生成
-            GameObject winnerModel = Instantiate(characterPrefabs[prefabIndex], winnerModelPosition.position, winnerModelPosition.rotation);
+            // --- 修正: Y軸に180度回転を加える ---
+            Quaternion spawnRotation = winnerModelPosition.rotation * Quaternion.Euler(0, 180f, 0);
+            GameObject winnerModel = Instantiate(characterPrefabs[prefabIndex], winnerModelPosition.position, spawnRotation);
+            // ------------------------------------
 
             // 操作や物理演算が暴発しないように無効化する
             PlayerController pc = winnerModel.GetComponent<PlayerController>();
@@ -64,7 +66,6 @@ public class ResultDisplay : MonoBehaviour
             Animator anim = winnerModel.GetComponentInChildren<Animator>();
             if (anim != null)
             {
-                // 必要に応じて専用のAnimatorControllerを上書きすることも可能です
                 anim.SetTrigger(winAnimTriggerName);
             }
         }

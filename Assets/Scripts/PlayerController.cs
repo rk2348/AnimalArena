@@ -219,18 +219,33 @@ public class PlayerController : MonoBehaviour
     void ThrowItem()
     {
         if (carriedItem == null) return;
+
         Rigidbody itemRb = carriedItem.GetComponent<Rigidbody>();
         if (itemRb != null)
         {
             itemRb.isKinematic = false;
             itemRb.linearVelocity = Vector3.zero;
-            Vector3 throwDirection = (transform.forward * throwForce) + (Vector3.up * throwUpForce);
+
+            // --- 変更: 前方向と上方向の力のベース値を設定 ---
+            float currentThrowForce = throwForce;
+            float currentThrowUpForce = throwUpForce;
+
+            // BombItemControllerがアタッチされていれば爆弾とみなす
+            if (carriedItem.GetComponent<BombItemController>() != null)
+            {
+                currentThrowUpForce *= 1.0f; // 爆弾の時は高めの放物線にする
+                currentThrowForce *= 0.5f;   // --- 追加: 爆弾の時だけ前への力を弱くする ---
+            }
+
+            // 調整された力を使って投げる方向を計算
+            Vector3 throwDirection = (transform.forward * currentThrowForce) + (Vector3.up * currentThrowUpForce);
             itemRb.AddForce(throwDirection, ForceMode.Impulse);
         }
+
         Collider itemCol = carriedItem.GetComponent<Collider>();
         if (itemCol != null) itemCol.enabled = true;
 
-        // ---  既存の判定 ---
+        // --- 以下は元の処理と同じ ---
         ItemController itemCtrl = carriedItem.GetComponent<ItemController>();
         if (itemCtrl != null)
         {
@@ -238,7 +253,6 @@ public class PlayerController : MonoBehaviour
             itemCtrl.throwerId = this.playerId;
         }
 
-        // ---  既存の判定 ---
         TransformItemController transformItemCtrl = carriedItem.GetComponent<TransformItemController>();
         if (transformItemCtrl != null)
         {
@@ -246,7 +260,6 @@ public class PlayerController : MonoBehaviour
             transformItemCtrl.throwerId = this.playerId;
         }
 
-        // ボムアイテム用の判定
         BombItemController bombItemCtrl = carriedItem.GetComponent<BombItemController>();
         if (bombItemCtrl != null)
         {

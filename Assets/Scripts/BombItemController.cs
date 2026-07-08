@@ -1,28 +1,25 @@
 using UnityEngine;
 using System.Collections;
+using System.Collections.Generic; // HashSetを使うために追加
 
 public class BombItemController : MonoBehaviour
 {
     [Header("Bomb Settings")]
-    [Tooltip("爆発の範囲（半径）")]
+    [Tooltip("爆発半径")]
     public float explosionRadius = 5.0f;
-    [Tooltip("相手を動けなくする時間（秒）")]
+    [Tooltip("フリーズ時間")]
     public float freezeDuration = 3.0f;
-    [Tooltip("獲得できるスコア")]
+    [Tooltip("爆発によるスコア")]
     public int bombScore = 30;
-
-    [Tooltip("爆発時の赤色半透明スフィアPrefab（必須）")]
+    [Tooltip("爆発エフェクトのPrefab")]
     public GameObject explosionSpherePrefab;
-
-    [Tooltip("スフィアが拡大する速度")]
+    [Tooltip("爆発球の拡大スピード")]
     public float sphereExpansionSpeed = 5.0f;
-
-    [Tooltip("爆発時のSE（任意）")]
+    [Tooltip("爆発音のSE")]
     public AudioClip explosionSE;
 
     [Header("Item Settings")]
     public Generator generator;
-
     [HideInInspector] public bool isThrown = false;
     [HideInInspector] public int throwerId = 0;
     [HideInInspector] public Vector3 initialPosition;
@@ -41,6 +38,12 @@ public class BombItemController : MonoBehaviour
         Collider col = GetComponent<Collider>();
         if (col != null) col.enabled = true;
 
+        Renderer[] renderers = GetComponentsInChildren<Renderer>();
+        foreach (Renderer ren in renderers)
+        {
+            ren.enabled = true;
+        }
+
         isThrown = false;
         throwerId = 0;
         delta = 0f;
@@ -56,22 +59,23 @@ public class BombItemController : MonoBehaviour
 
     void OnCollisionEnter(Collision collision)
     {
-        // 木に当たった時の処理
         if (collision.gameObject.CompareTag("Tree"))
         {
-            if (rb != null)
+            if (collision.contacts.Length > 0 && collision.contacts[0].normal.y > 0.5f)
             {
-                rb.angularVelocity = Vector3.zero;
-                rb.isKinematic = true;
+                if (rb != null)
+                {
+                    rb.angularVelocity = Vector3.zero;
+                    rb.isKinematic = true;
+                }
+                isThrown = false;
             }
-            isThrown = false;
             return;
         }
 
         if (!isThrown) return;
 
-        // 地面に当たった時に爆発
-        if (collision.gameObject.CompareTag("Ground"))
+        if (collision.gameObject.CompareTag("Ground") || collision.gameObject.CompareTag("Untagged"))
         {
             Explode();
         }
@@ -79,51 +83,47 @@ public class BombItemController : MonoBehaviour
 
     void Explode()
     {
-        // SEの再生
-        if (explosionSE != null) AudioSource.PlayClipAtPoint(explosionSE, transform.position);
-
-        if (explosionSpherePrefab != null)
+        Renderer[] renderers = GetComponentsInChildren<Renderer>();
+        foreach (Renderer ren in renderers)
         {
-            GameObject sphere = Instantiate(explosionSpherePrefab, transform.position, Quaternion.identity);
+            ren.enabled = false;
+        }
 
-            // --- 変更点1: プレイヤー等に物理的にぶつかって拡大が止まらないよう、コライダーを削除 ---
-            Collider sphereCol = sphere.GetComponent<Collider>();
-            if (sphereCol != null) Destroy(sphereCol);
-
-            // --- 変更点2: ボム消滅後も処理が続くよう、専用スクリプトをアタッチして拡大させる ---
-            ExplosionSphereBehavior behavior = sphere.AddComponent<ExplosionSphereBehavior>();
-            behavior.Initialize(explosionRadius * 2f, sphereExpansionSpeed);
+        // SE再生（2Dサウンド）
+        if (explosionSE != null)
+        {
+            GameObject audioObj = new GameObject("ExplosionAudioTemp");
+            AudioSource audioSource = audioObj.AddComponent<AudioSource>();
+            audioSource.clip = explosionSE;
+            audioSource.spatialBlend = 0f;
+            audioSource.volume = 1.0f;
+            audioSource.Play();
+            Destroy(audioObj, explosionSE.length);
         }
         else
         {
-            Debug.LogError("explosionSpherePrefab が設定されていません。");
+            Debug.LogWarning("explosionSE が設定されていません。Inspectorを確認してください。");
         }
 
-        // 爆発範囲内のオブジェクトを取得
-        Collider[] hitColliders = Physics.OverlapSphere(transform.position, explosionRadius);
-
-        foreach (Collider hitCollider in hitColliders)
+        // エフェクトの生成と、当たり判定を行うための初期化
+        if (explosionSpherePrefab != null)
         {
-            // Playerタグを持つオブジェクトを検知
-            if (hitCollider.CompareTag("Player") || hitCollider.transform.root.CompareTag("Player"))
-            {
-                PlayerController hitPlayer = hitCollider.GetComponentInParent<PlayerController>();
+            GameObject sphere = Instantiate(explosionSpherePrefab, transform.position, Quaternion.identity);
+            Collider sphereCol = sphere.GetComponent<Collider>();
+            if (sphereCol != null) Destroy(sphereCol);
 
-                // 投げた本人以外が範囲にいた場合
-                if (hitPlayer != null && hitPlayer.playerId != throwerId)
-                {
-                    if (GameManager.instance != null)
-                    {
-                        GameManager.instance.AddScore(hitPlayer.playerId, bombScore);
-                    }
+            ExplosionSphereBehavior behavior = sphere.AddComponent<ExplosionSphereBehavior>();
 
-                    // 相手を一定時間動けなくするコルーチンを実行
-                    hitPlayer.StartCoroutine(FreezePlayerRoutine(hitPlayer));
-                }
-            }
+            // 修正箇所：エフェクト側に必要な情報（投げた人、スコア、停止時間）を渡す
+            behavior.Initialize(explosionRadius * 2f, sphereExpansionSpeed, throwerId, bombScore, freezeDuration);
+        }
+        else
+        {
+            Debug.LogError("explosionSpherePrefab が設定されていません");
         }
 
-        // アイテム自身を消滅（プールへ返却）
+        // ここにあった一瞬の当たり判定処理を削除し、エフェクト側（ExplosionSphereBehavior）に移行しました
+
         if (generator != null) generator.ReleaseObject(gameObject);
         else Destroy(gameObject);
     }
@@ -138,18 +138,6 @@ public class BombItemController : MonoBehaviour
         }
     }
 
-    // プレイヤーを一定時間停止させるコルーチン
-    private IEnumerator FreezePlayerRoutine(PlayerController targetPlayer)
-    {
-        targetPlayer.enabled = false;
-        Rigidbody targetRb = targetPlayer.GetComponent<Rigidbody>();
-        if (targetRb != null) targetRb.linearVelocity = Vector3.zero;
-
-        yield return new WaitForSeconds(freezeDuration);
-
-        if (targetPlayer != null) targetPlayer.enabled = true;
-    }
-
     void OnDrawGizmosSelected()
     {
         Gizmos.color = new Color(1, 0, 0, 0.3f);
@@ -158,17 +146,26 @@ public class BombItemController : MonoBehaviour
 }
 
 // =====================================================================
-// 追加: スフィア自身で拡大と消滅を管理する専用クラス（このファイル内にそのまま記述してOKです）
 // =====================================================================
 public class ExplosionSphereBehavior : MonoBehaviour
 {
     private float targetScaleValue;
     private float expansionSpeed;
 
-    public void Initialize(float targetScale, float speed)
+    // 追加した変数
+    private int throwerId;
+    private int bombScore;
+    private float freezeDuration;
+    private HashSet<PlayerController> hitPlayers = new HashSet<PlayerController>();
+
+    public void Initialize(float targetScale, float speed, int throwerId, int score, float freezeTime)
     {
         targetScaleValue = targetScale;
         expansionSpeed = speed;
+        this.throwerId = throwerId;
+        this.bombScore = score;
+        this.freezeDuration = freezeTime;
+
         StartCoroutine(ExpandRoutine());
     }
 
@@ -185,18 +182,54 @@ public class ExplosionSphereBehavior : MonoBehaviour
 
         while (currentScale < targetScaleValue)
         {
+            // エフェクトを拡大
             currentScale += expansionSpeed * Time.deltaTime;
             float progress = currentScale / targetScaleValue;
             transform.localScale = Vector3.Lerp(initialScale, targetScale, progress);
 
-            // 拡大に合わせてアルファ値を下げる（フェードアウト）
+            // アルファ値（透明度）を調整
             float currentAlpha = Mathf.Lerp(sphereColor.a, 0f, progress);
             sphereRenderer.material.color = new Color(sphereColor.r, sphereColor.g, sphereColor.b, currentAlpha);
+
+            // --- 追加箇所：エフェクトの大きさに合わせて毎フレーム当たり判定を行う ---
+            float currentRadius = currentScale / 2f; // Scaleは直径なので半分にして半径を求める
+            Collider[] hitColliders = Physics.OverlapSphere(transform.position, currentRadius);
+
+            foreach (Collider hitCollider in hitColliders)
+            {
+                if (hitCollider.CompareTag("Player") || hitCollider.transform.root.CompareTag("Player"))
+                {
+                    PlayerController hitPlayer = hitCollider.GetComponentInParent<PlayerController>();
+
+                    // 「自分ではない」かつ「まだこの爆風に当たっていない」場合のみ処理
+                    if (hitPlayer != null && hitPlayer.playerId != throwerId && !hitPlayers.Contains(hitPlayer))
+                    {
+                        hitPlayers.Add(hitPlayer); // 当たったリストに追加し、二重ヒットを防止
+
+                        if (GameManager.instance != null)
+                        {
+                            GameManager.instance.AddScore(hitPlayer.playerId, bombScore);
+                        }
+                        hitPlayer.StartCoroutine(FreezePlayerRoutine(hitPlayer));
+                    }
+                }
+            }
 
             yield return null;
         }
 
-        // 拡大終了後、スフィアを破棄
         Destroy(gameObject);
+    }
+
+    // BombItemControllerから移動させたフリーズ処理
+    private IEnumerator FreezePlayerRoutine(PlayerController targetPlayer)
+    {
+        targetPlayer.enabled = false;
+        Rigidbody targetRb = targetPlayer.GetComponent<Rigidbody>();
+        if (targetRb != null) targetRb.linearVelocity = Vector3.zero;
+
+        yield return new WaitForSeconds(freezeDuration);
+
+        if (targetPlayer != null) targetPlayer.enabled = true;
     }
 }

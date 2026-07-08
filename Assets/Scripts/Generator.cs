@@ -6,15 +6,14 @@ using UnityEngine.UIElements;
 
 public class Generator : MonoBehaviour
 {
-    // プレハブの種類ごとのプールを管理する配列
+    // オブジェクトプール配列
     private ObjectPool<GameObject>[] pools;
-
-    // 生成されたアイテムが「どのプール出身か」を記憶しておく辞書
+    // どのオブジェクトがどのプールに属しているかを管理する辞書
     private Dictionary<GameObject, ObjectPool<GameObject>> poolDictionary = new Dictionary<GameObject, ObjectPool<GameObject>>();
 
     public GameObject[] obj;
 
-    // 指定された12個の座標の配列
+    // スポーン位置の定義
     private Vector3[] targetPositions = new Vector3[]
     {
         new Vector3(4f, 1f, -2f),
@@ -33,14 +32,13 @@ public class Generator : MonoBehaviour
 
     void Start()
     {
-        // 登録されたプレハブ（obj）の数だけプールを作成する
+        // 登録されたobjの数だけプールを作成
         pools = new ObjectPool<GameObject>[obj.Length];
-
         for (int i = 0; i < obj.Length; i++)
         {
-            int index = i; // クロージャ問題の対策
+            int index = i; // クロージャ用にローカル変数にコピー
             pools[i] = new ObjectPool<GameObject>(
-                () => CreatePooledItem(index), // どのプレハブを生成するか指定
+                () => CreatePooledItem(index), // オブジェクト生成時の処理
                 OnTakeFromPool,
                 OnReturnedToPool,
                 OnDestroyPoolObject,
@@ -50,7 +48,7 @@ public class Generator : MonoBehaviour
             );
         }
 
-        // スタート時に、12箇所すべてに一斉にオブジェクトを配置する
+        // 初期配置
         foreach (Vector3 pos in targetPositions)
         {
             GetObject(pos);
@@ -61,15 +59,12 @@ public class Generator : MonoBehaviour
     {
         GameObject item = Instantiate(obj[index]);
 
-        // 通常のアイテム用
         ItemController controller = item.GetComponent<ItemController>();
         if (controller != null) controller.generator = this;
 
-        // ボムアイテム用を追加
         BombItemController bombController = item.GetComponent<BombItemController>();
         if (bombController != null) bombController.generator = this;
 
-        // 変身アイテム用を追加
         TransformItemController transformController = item.GetComponent<TransformItemController>();
         if (transformController != null) transformController.generator = this;
 
@@ -88,7 +83,6 @@ public class Generator : MonoBehaviour
 
     void OnDestroyPoolObject(GameObject obj)
     {
-        // 辞書からも削除しておく
         if (poolDictionary.ContainsKey(obj))
         {
             poolDictionary.Remove(obj);
@@ -96,44 +90,52 @@ public class Generator : MonoBehaviour
         Destroy(obj);
     }
 
-    // 引数で座標を受け取り、取り出したオブジェクトをその位置に配置する
     public GameObject GetObject(Vector3 spawnPosition)
     {
-        // 毎回「どのプールから取り出すか」をランダムに決定する
         int randomPoolIndex = Random.Range(0, pools.Length);
         ObjectPool<GameObject> selectedPool = pools[randomPoolIndex];
 
-        // 選ばれたプールからアイテムを取得
         GameObject item = selectedPool.Get();
         item.transform.position = spawnPosition;
 
-        // 返却時に迷子にならないよう「このアイテムはどのプール出身か」を登録
         if (!poolDictionary.ContainsKey(item))
         {
             poolDictionary.Add(item, selectedPool);
         }
 
+        // --- すべてのコントローラータイプの initialPosition（初期位置）を記録 ---
         ItemController controller = item.GetComponent<ItemController>();
-        if (controller != null)
-        {
-            controller.initialPosition = spawnPosition;
-        }
+        if (controller != null) controller.initialPosition = spawnPosition;
+
+        BombItemController bombController = item.GetComponent<BombItemController>();
+        if (bombController != null) bombController.initialPosition = spawnPosition;
+
+        TransformItemController transformController = item.GetComponent<TransformItemController>();
+        if (transformController != null) transformController.initialPosition = spawnPosition;
 
         return item;
     }
 
     public void ReleaseObject(GameObject obj)
     {
-        ItemController controller = obj.GetComponent<ItemController>();
-        Vector3 respawnPosition = controller != null ? controller.initialPosition : obj.transform.position;
+        Vector3 respawnPosition = obj.transform.position;
 
-        // プールを検索し、正しいプールに返却する
+        // --- どのコントローラーが付いているか判定し、正しい初期位置を取得 ---
+        ItemController controller = obj.GetComponent<ItemController>();
+        if (controller != null) respawnPosition = controller.initialPosition;
+
+        BombItemController bombController = obj.GetComponent<BombItemController>();
+        if (bombController != null) respawnPosition = bombController.initialPosition;
+
+        TransformItemController transformController = obj.GetComponent<TransformItemController>();
+        if (transformController != null) respawnPosition = transformController.initialPosition;
+
         if (poolDictionary.TryGetValue(obj, out ObjectPool<GameObject> correctPool))
         {
             correctPool.Release(obj);
         }
 
-        // 記憶しておいた「本来の定位置」に、ランダムな新しいオブジェクトを配置する
+        // 取得した正しい初期位置に新しいアイテムを再出現させる
         GetObject(respawnPosition);
     }
 }

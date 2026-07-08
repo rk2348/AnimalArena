@@ -120,8 +120,8 @@ public class CharSelectController : MonoBehaviour
             }
         }
 
-        if (!p1Ready) UpdateCursorPosition(p1Cursor, p1Index, -250f);
-        if (!p2Ready) UpdateCursorPosition(p2Cursor, p2Index, -400f);
+        if (!p1Ready) UpdateCursorPosition(p1Cursor, p1Index, 400f);
+        if (!p2Ready) UpdateCursorPosition(p2Cursor, p2Index, 200f);
     }
 
     // キャラクターの変更とモデルの再生成を行うメソッド
