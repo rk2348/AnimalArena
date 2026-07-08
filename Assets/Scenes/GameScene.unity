@@ -1377,8 +1377,8 @@ MonoBehaviour:
   characterPrefabs:
   - {fileID: 9125875417202135399, guid: bef2a8fec7d8f0d4892124875900024f, type: 3}
   - {fileID: 4488374465405576399, guid: 1bedbce617f794f4c857d09d06aef665, type: 3}
-  - {fileID: 919132149155446097, guid: cdc9244b9f9292545a928ae7298696f5, type: 3}
-  - {fileID: 919132149155446097, guid: 88e0eabac13f47f4cbd10696d8db2c6b, type: 3}
+  - {fileID: 8908733873717854431, guid: b096f797bb17d3a44bd23b5cd5b1eb03, type: 3}
+  - {fileID: 5197573803810561559, guid: 38ff4b68b06348c42b621a4e6d5f7e1e, type: 3}
   p1SpawnPoint: {fileID: 1779341154}
   p2SpawnPoint: {fileID: 4470291}
   waitTime: 3
