@@ -1376,7 +1376,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerSpawner
   characterPrefabs:
   - {fileID: 9125875417202135399, guid: bef2a8fec7d8f0d4892124875900024f, type: 3}
-  - {fileID: 919132149155446097, guid: ba6ce23ece816de43a5fb821e78504e3, type: 3}
+  - {fileID: 4488374465405576399, guid: 1bedbce617f794f4c857d09d06aef665, type: 3}
   - {fileID: 919132149155446097, guid: cdc9244b9f9292545a928ae7298696f5, type: 3}
   - {fileID: 919132149155446097, guid: 88e0eabac13f47f4cbd10696d8db2c6b, type: 3}
   p1SpawnPoint: {fileID: 1779341154}
