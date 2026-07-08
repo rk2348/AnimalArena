@@ -203,4 +203,4 @@ MonoBehaviour:
   throwForce: 15
   throwUpForce: 5
   grabBoxOffset: {x: 0, y: 0, z: 1.5}
-  grabBoxSize: {x: 2, y: 4, z: 2}
+  grabBoxSize: {x: 3, y: 4, z: 2}
