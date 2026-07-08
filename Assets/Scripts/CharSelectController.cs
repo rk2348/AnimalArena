@@ -31,13 +31,20 @@ public class CharSelectController : MonoBehaviour
     public float rotationSpeed = 150f;
     [Tooltip("決定時に再生するアニメーションのTrigger名")]
     public string poseTriggerName = "Selected";
-    
+
     [Tooltip("セレクト画面用のアニメーターコントローラー（ここでアタッチします）")]
     public RuntimeAnimatorController selectAnimatorController;
 
     [Header("Scene Transition")]
     [Tooltip("遷移先のシーン名")]
     public string nextSceneName = "GameScene";
+
+    // ▼ 追加：両者決定時に表示する画像と待機時間
+    [Tooltip("2人とも決定したときに表示する画像（ImageコンポーネントのついたUIオブジェクト）")]
+    public GameObject readyImage;
+
+    [Tooltip("画像表示からシーン遷移までの時間（秒）")]
+    public float transitionDelay = 5f;
 
     // 現在選択しているインデックス
     private int p1Index = 0;
@@ -65,6 +72,9 @@ public class CharSelectController : MonoBehaviour
         UpdateCursorPosition(p1Cursor, p1Index, 400f);
         UpdateCursorPosition(p2Cursor, p2Index, 200f);
 
+        // ▼ 追加：開始時は画像を非表示にしておく
+        if (readyImage != null) readyImage.SetActive(false);
+
         // 初期モデルの生成
         SpawnModel(1, p1Index);
         SpawnModel(2, p2Index);
@@ -87,7 +97,6 @@ public class CharSelectController : MonoBehaviour
                 p1Ready = true;
                 if (p1Image != null) p1Image.color = Color.red;
 
-                // ▼ ここを追加：回転をストップし、真正面(Y軸180度)に向かせる
                 if (p1CurrentModel != null)
                 {
                     p1CurrentModel.transform.rotation = Quaternion.Euler(0, 180f, 0);
@@ -109,7 +118,6 @@ public class CharSelectController : MonoBehaviour
                 p2Ready = true;
                 if (p2Image != null) p2Image.color = Color.red;
 
-                // ▼ ここを追加：回転をストップし、真正面(Y軸180度)に向かせる
                 if (p2CurrentModel != null)
                 {
                     p2CurrentModel.transform.rotation = Quaternion.Euler(0, 180f, 0);
@@ -153,10 +161,8 @@ public class CharSelectController : MonoBehaviour
 
         if (playerId == 1)
         {
-            // 古いモデルがあれば削除
             if (p1CurrentModel != null) Destroy(p1CurrentModel);
 
-            // 新しいモデルを生成してセットアップ
             if (p1ModelPosition != null)
             {
                 p1CurrentModel = Instantiate(characterPrefabs[index], p1ModelPosition.position, p1ModelPosition.rotation);
@@ -178,23 +184,19 @@ public class CharSelectController : MonoBehaviour
     // 生成したモデルのY軸180度回転、アニメーションのアタッチ、不要コンポーネントの無効化を行うメソッド
     void SetupSpawnedModel(GameObject model)
     {
-        // 1. Y座標（Y軸）を180度回転させて表示
         model.transform.rotation = Quaternion.Euler(0, 180f, 0);
 
-        // 2. アニメーションをアタッチ (Animator Controllerの割り当て)
         Animator anim = model.GetComponentInChildren<Animator>();
         if (anim == null)
         {
             anim = model.AddComponent<Animator>();
         }
-        
+
         if (selectAnimatorController != null)
         {
-            // 待機やポーズのステートが設定されたコントローラーをアタッチ
             anim.runtimeAnimatorController = selectAnimatorController;
         }
 
-        // 3. セレクト画面で不要なゲームプレイ用コンポーネントを無効化
         PlayerController pc = model.GetComponent<PlayerController>();
         if (pc != null) pc.enabled = false;
 
@@ -240,7 +242,10 @@ public class CharSelectController : MonoBehaviour
 
     IEnumerator LoadGameSceneCoroutine()
     {
-        yield return new WaitForSeconds(0.5f);
+        // ▼ 変更：画像を表示してから5秒待つ
+        if (readyImage != null) readyImage.SetActive(true);
+
+        yield return new WaitForSeconds(transitionDelay);
 
         CharacterSettings.P1SelectedID = p1Index;
         CharacterSettings.P2SelectedID = p2Index;

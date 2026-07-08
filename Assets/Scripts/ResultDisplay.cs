@@ -4,7 +4,14 @@ using UnityEngine.UI;
 public class ResultDisplay : MonoBehaviour
 {
     [Header("UI設定")]
-    public Text resultText;
+    [Tooltip("Player1勝利時に表示する画像")]
+    public GameObject p1WinImage;
+
+    [Tooltip("Player2勝利時に表示する画像")]
+    public GameObject p2WinImage;
+
+    [Tooltip("引き分け時に表示する画像")]
+    public GameObject drawImage;
 
     [Header("3D Model Settings")]
     [Tooltip("キャラクターのプレハブ配列 (CharSelectControllerと同じ順序で設定)")]
@@ -18,14 +25,37 @@ public class ResultDisplay : MonoBehaviour
 
     void Start()
     {
-        // テキストの表示
-        if (resultText != null)
-        {
-            resultText.text = GameManager.winnerText;
-        }
+        // 結果に応じた画像の表示
+        ShowResultImage();
 
         // 勝者モデルの生成とアニメーション再生
         SpawnWinnerModel();
+    }
+
+    // 勝敗に応じて対応する画像だけを表示するメソッド
+    void ShowResultImage()
+    {
+        // まず全部非表示にする
+        if (p1WinImage != null) p1WinImage.SetActive(false);
+        if (p2WinImage != null) p2WinImage.SetActive(false);
+        if (drawImage != null) drawImage.SetActive(false);
+
+        // 勝者IDに応じた画像を表示する
+        int winnerID = GameManager.winnerID;
+
+        if (winnerID == 1)
+        {
+            if (p1WinImage != null) p1WinImage.SetActive(true);
+        }
+        else if (winnerID == 2)
+        {
+            if (p2WinImage != null) p2WinImage.SetActive(true);
+        }
+        else
+        {
+            // 1でも2でもない場合は引き分けとして扱う
+            if (drawImage != null) drawImage.SetActive(true);
+        }
     }
 
     void SpawnWinnerModel()
@@ -50,10 +80,9 @@ public class ResultDisplay : MonoBehaviour
         // 引き分け以外の処理 (モデルを生成)
         if (prefabIndex >= 0 && prefabIndex < characterPrefabs.Length)
         {
-            // --- 修正: Y軸に180度回転を加える ---
+            // Y軸に180度回転を加える
             Quaternion spawnRotation = winnerModelPosition.rotation * Quaternion.Euler(0, 180f, 0);
             GameObject winnerModel = Instantiate(characterPrefabs[prefabIndex], winnerModelPosition.position, spawnRotation);
-            // ------------------------------------
 
             // 操作や物理演算が暴発しないように無効化する
             PlayerController pc = winnerModel.GetComponent<PlayerController>();
