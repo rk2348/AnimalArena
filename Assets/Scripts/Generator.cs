@@ -1,46 +1,42 @@
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Pool;
-using UnityEngine.UIElements;
 
 public class Generator : MonoBehaviour
 {
-    // プレハブの種類ごとのプールを管理する配列
+    // オブジェクトプール配列
     private ObjectPool<GameObject>[] pools;
-
-    // 生成されたアイテムが「どのプール出身か」を記憶しておく辞書
+    // どのオブジェクトがどのプールに属しているかを管理する辞書
     private Dictionary<GameObject, ObjectPool<GameObject>> poolDictionary = new Dictionary<GameObject, ObjectPool<GameObject>>();
 
     public GameObject[] obj;
 
-    // 指定された12個の座標の配列
+    // スポーン位置の定義
     private Vector3[] targetPositions = new Vector3[]
     {
-        new Vector3(3.9f, 1f, -9f),
-        new Vector3(3.9f, 1f, -6f),
-        new Vector3(3.9f, 1f, -3f),
-        new Vector3(3.9f, 1f, 3f),
-        new Vector3(3.9f, 0.8f, 6f),
-        new Vector3(3.9f, 0.8f, 9f),
-        new Vector3(-4f, 0.6f, -9f),
-        new Vector3(-4f, 0.6f, -6f),
-        new Vector3(-4f, 0.6f, -3f),
-        new Vector3(-4f, 0.6f, 3f),
-        new Vector3(-4f, 0.6f, 6f),
-        new Vector3(-4f, 0.6f, 9f)
+        new Vector3(4f, 1f, -2f),
+        new Vector3(4f, 1f, -4f),
+        new Vector3(4f, 1f, -6f),
+        new Vector3(4f, 1f, 2f),
+        new Vector3(4f, 1f, 4f),
+        new Vector3(4f, 1f, 6f),
+        new Vector3(-4f, 1f, -2f),
+        new Vector3(-4f, 1f, -4f),
+        new Vector3(-4f, 1f, -6f),
+        new Vector3(-4f, 1f, 2f),
+        new Vector3(-4f, 1f, 4f),
+        new Vector3(-4f, 1f, 6f)
     };
 
     void Start()
     {
-        // 登録されたプレハブ（obj）の数だけプールを作成する
+        // 登録されたobjの数だけプールを作成
         pools = new ObjectPool<GameObject>[obj.Length];
-
         for (int i = 0; i < obj.Length; i++)
         {
-            int index = i; // クロージャ問題の対策
+            int index = i; // クロージャ用にローカル変数にコピー
             pools[i] = new ObjectPool<GameObject>(
-                () => CreatePooledItem(index), // どのプレハブを生成するか指定
+                () => CreatePooledItem(index), // オブジェクト生成時の処理
                 OnTakeFromPool,
                 OnReturnedToPool,
                 OnDestroyPoolObject,
@@ -50,7 +46,7 @@ public class Generator : MonoBehaviour
             );
         }
 
-        // スタート時に、12箇所すべてに一斉にオブジェクトを配置する
+        // 初期配置
         foreach (Vector3 pos in targetPositions)
         {
             GetObject(pos);
@@ -59,14 +55,20 @@ public class Generator : MonoBehaviour
 
     GameObject CreatePooledItem(int index)
     {
-        // 指定されたインデックスのプレハブを生成
         GameObject item = Instantiate(obj[index]);
 
         ItemController controller = item.GetComponent<ItemController>();
-        if (controller != null)
-        {
-            controller.generator = this;
-        }
+        if (controller != null) controller.generator = this;
+
+        BombItemController bombController = item.GetComponent<BombItemController>();
+        if (bombController != null) bombController.generator = this;
+
+        TransformItemController transformController = item.GetComponent<TransformItemController>();
+        if (transformController != null) transformController.generator = this;
+
+        // ▼ 追加：卵のgeneratorをセット
+        EggItemController eggController = item.GetComponent<EggItemController>();
+        if (eggController != null) eggController.generator = this;
 
         return item;
     }
@@ -83,7 +85,6 @@ public class Generator : MonoBehaviour
 
     void OnDestroyPoolObject(GameObject obj)
     {
-        // 辞書からも削除しておく
         if (poolDictionary.ContainsKey(obj))
         {
             poolDictionary.Remove(obj);
@@ -91,44 +92,58 @@ public class Generator : MonoBehaviour
         Destroy(obj);
     }
 
-    // 引数で座標を受け取り、取り出したオブジェクトをその位置に配置する
     public GameObject GetObject(Vector3 spawnPosition)
     {
-        // 毎回「どのプールから取り出すか」をランダムに決定する
         int randomPoolIndex = Random.Range(0, pools.Length);
         ObjectPool<GameObject> selectedPool = pools[randomPoolIndex];
 
-        // 選ばれたプールからアイテムを取得
         GameObject item = selectedPool.Get();
         item.transform.position = spawnPosition;
 
-        // 返却時に迷子にならないよう「このアイテムはどのプール出身か」を登録
         if (!poolDictionary.ContainsKey(item))
         {
             poolDictionary.Add(item, selectedPool);
         }
 
         ItemController controller = item.GetComponent<ItemController>();
-        if (controller != null)
-        {
-            controller.initialPosition = spawnPosition;
-        }
+        if (controller != null) controller.initialPosition = spawnPosition;
+
+        BombItemController bombController = item.GetComponent<BombItemController>();
+        if (bombController != null) bombController.initialPosition = spawnPosition;
+
+        TransformItemController transformController = item.GetComponent<TransformItemController>();
+        if (transformController != null) transformController.initialPosition = spawnPosition;
+
+        // 卵の初期位置をセット
+        EggItemController eggController = item.GetComponent<EggItemController>();
+        if (eggController != null) eggController.initialPosition = spawnPosition;
 
         return item;
     }
 
     public void ReleaseObject(GameObject obj)
     {
-        ItemController controller = obj.GetComponent<ItemController>();
-        Vector3 respawnPosition = controller != null ? controller.initialPosition : obj.transform.position;
+        Vector3 respawnPosition = obj.transform.position;
 
-        // プールを検索し、正しいプールに返却する
+        ItemController controller = obj.GetComponent<ItemController>();
+        if (controller != null) respawnPosition = controller.initialPosition;
+
+        BombItemController bombController = obj.GetComponent<BombItemController>();
+        if (bombController != null) respawnPosition = bombController.initialPosition;
+
+        TransformItemController transformController = obj.GetComponent<TransformItemController>();
+        if (transformController != null) respawnPosition = transformController.initialPosition;
+
+        // 卵の初期位置を取得
+        EggItemController eggController = obj.GetComponent<EggItemController>();
+        if (eggController != null) respawnPosition = eggController.initialPosition;
+
         if (poolDictionary.TryGetValue(obj, out ObjectPool<GameObject> correctPool))
         {
             correctPool.Release(obj);
         }
 
-        // 記憶しておいた「本来の定位置」に、ランダムな新しいオブジェクトを配置する
+        // 取得した正しい初期位置に新しいアイテムを再出現させる
         GetObject(respawnPosition);
     }
 }

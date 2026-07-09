@@ -25,7 +25,7 @@ Transform:
   m_GameObject: {fileID: 906443545163618113}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.58997333, y: -0.39422, z: 0.7053467}
+  m_LocalPosition: {x: 0, y: 0.6, z: 0.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -53,15 +53,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 7037871adbe73774ba49cf8b57a3c4f8, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 3.29987
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 7037871adbe73774ba49cf8b57a3c4f8, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.19133
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 7037871adbe73774ba49cf8b57a3c4f8, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1.71755
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 7037871adbe73774ba49cf8b57a3c4f8, type: 3}
       propertyPath: m_LocalRotation.w
@@ -93,12 +93,16 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 7037871adbe73774ba49cf8b57a3c4f8, type: 3}
       propertyPath: m_Name
-      value: player_4 1
+      value: player_4
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 7037871adbe73774ba49cf8b57a3c4f8, type: 3}
       propertyPath: m_TagString
       value: Player
       objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 7037871adbe73774ba49cf8b57a3c4f8, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: f59ffce2cb64f75419618ad3e62066f0, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -186,8 +190,8 @@ MonoBehaviour:
   playerId: 1
   moveSpeed: 5
   rotateSpeed: 10
-  player1MinZ: -9.5
-  player2MaxZ: 9.5
+  player1MinZ: -8
+  player2MaxZ: 8
   minX: -2.15
   maxX: 2.15
   holdPosition: {fileID: 5983438223983598799}

@@ -1,12 +1,12 @@
 using UnityEngine;
-using UnityEngine.UI; // Textコンポーネントを使うために必須
+using TMPro; // TextMeshProを使うために必須
 using System.Collections;
 
 public class GameCountdown : MonoBehaviour
 {
     [Header("UI設定")]
-    [Tooltip("カウントダウンを表示するTextコンポーネント")]
-    public Text countdownText;
+    [Tooltip("カウントダウンを表示するTextMeshProコンポーネント")]
+    public TextMeshProUGUI countdownText;
 
     [Header("カウントダウン設定")]
     [Tooltip("何秒からカウントダウンを開始するか")]
@@ -16,7 +16,7 @@ public class GameCountdown : MonoBehaviour
     {
         if (countdownText == null)
         {
-            Debug.LogError("GameCountdownにTextが設定されていません！");
+            Debug.LogError("GameCountdownにTextMeshProが設定されていません！");
             return;
         }
 
@@ -35,7 +35,6 @@ public class GameCountdown : MonoBehaviour
 
             // 1秒待機
             yield return new WaitForSeconds(1f);
-
             currentTime--;
         }
 

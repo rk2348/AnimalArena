@@ -25,7 +25,7 @@ Transform:
   m_GameObject: {fileID: 5482698643904355079}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.4, z: 0.7}
+  m_LocalPosition: {x: 0, y: 0.6, z: 0.7}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -197,8 +197,8 @@ MonoBehaviour:
   playerId: 1
   moveSpeed: 5
   rotateSpeed: 10
-  player1MinZ: -9.5
-  player2MaxZ: 9.5
+  player1MinZ: -8
+  player2MaxZ: 8
   minX: -2.15
   maxX: 2.15
   holdPosition: {fileID: 3143779647613800341}

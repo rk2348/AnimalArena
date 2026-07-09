@@ -25,18 +25,18 @@ public class PlayerSpawner : MonoBehaviour
             return;
         }
 
-        // --- Player 1 生成 ---
-        // Player1は回転なし (Quaternion.identity)
+        // Player 1 生成
+        // Player1は回転なし
         GameObject p1 = Instantiate(characterPrefabs[CharacterSettings.P1SelectedID], p1SpawnPoint.position, Quaternion.identity);
         PlayerController p1Controller = p1.GetComponent<PlayerController>();
         if (p1Controller != null)
         {
             p1Controller.playerId = 1;
-            p1Controller.enabled = false; // 一旦スクリプトを停止して動けなくする
+            p1Controller.enabled = false;
         }
 
-        // --- Player 2 生成 ---
-        // 【修正】Player2をY軸で180度回転させて生成 (Quaternion.Euler(0, 180f, 0))
+        // Player 2 生成
+        // Player2をY軸で180度回転させて生成
         GameObject p2 = Instantiate(characterPrefabs[CharacterSettings.P2SelectedID], p2SpawnPoint.position, Quaternion.Euler(0, 180f, 0));
         PlayerController p2Controller = p2.GetComponent<PlayerController>();
         if (p2Controller != null)
@@ -45,17 +45,17 @@ public class PlayerSpawner : MonoBehaviour
             p2Controller.enabled = false; // 一旦スクリプトを停止して動けなくする
         }
 
-        // 3秒後に動かせるようにするタイマー（コルーチン）を開始
+        // 3秒後に動かせるようにするタイマーを開始
         StartCoroutine(EnablePlayersRoutine(p1Controller, p2Controller));
     }
 
-    // --- 待機してからスクリプトをオンにする処理 ---
+    // 待機してからスクリプトをオンにする処理
     IEnumerator EnablePlayersRoutine(PlayerController p1, PlayerController p2)
     {
-        // 指定した秒数（waitTime）だけ処理をここで一時停止する
+        // 指定した秒数だけ処理を一時停止する
         yield return new WaitForSeconds(waitTime);
 
-        // 時間が経ったら両プレイヤーのスクリプトをオンにして操作可能にする
+        // 時間が経ったら両プレイヤーのスクリプトをオンにして操作可能
         if (p1 != null) p1.enabled = true;
         if (p2 != null) p2.enabled = true;
     }
